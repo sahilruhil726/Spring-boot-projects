@@ -6,14 +6,23 @@ package com.propertyapp.property.controller;
 
 
 
+import java.util.HashMap;
+import java.util.Map;
+
+import javax.naming.AuthenticationException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import com.propertyapp.dto.JwtUtil;
 import com.propertyapp.property.entity.AppUser;
 import com.propertyapp.property.rep.AppUserRepository;
 import com.propertyapp.property.service.CustomUserDetailsService;
@@ -31,38 +40,58 @@ public class AuthController {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+    
+    @Autowired
+    private AuthenticationManager authenticationManager;
+    
+    @Autowired
+    private JwtUtil jwtUtil;
 
     @PostMapping("/register")
-    public ResponseEntity<String> registerUser(@RequestBody AppUser appUser) {
-        // Encode password before saving
+    public ResponseEntity<?> registerUser(@RequestBody AppUser appUser) {
+        if (appUser.getUsername() == null || appUser.getPassword() == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Username and password are required.");
+        }
+
+        if (appUserRepository.findByUsername(appUser.getUsername()).isPresent()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body("Username already exists.");
+        }
+        String role = appUser.getRole(); // Extract role from request
+        if (role == null || role.isEmpty()) {
+            role = "USER"; // Default to USER
+        } else if (!role.equalsIgnoreCase("USER") && !role.equalsIgnoreCase("AGENT")) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body("Invalid role. Allowed roles are USER or AGENT.");
+        }
+
         appUser.setPassword(passwordEncoder.encode(appUser.getPassword()));
-        appUser.setRole("USER"); // Default role
+        appUser.setRole(role.toUpperCase());
         appUserRepository.save(appUser);
-        return ResponseEntity.ok("User registered successfully");
+        return ResponseEntity.ok("User registered successfully.");
     }
 
-    @GetMapping("/login")
-    public ResponseEntity<?> login(
-            @RequestParam(required = true) String username,
-            @RequestParam(required = true) String password) {
-        try {
-            // Load user details using the username
-            UserDetails userDetails = customUserDetailsService.loadUserByUsername(username);
 
-            // Validate the password
-            if (passwordEncoder.matches(password, userDetails.getPassword())) {
-                return ResponseEntity.ok("Login successful for user: " + username);
-            } else {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Error: Invalid password");
-            }
-        } catch (UsernameNotFoundException e) {
-            // Handle case where username is not found
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Error: " + e.getMessage());
-        } catch (Exception e) {
-            // Handle other unexpected errors
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error: " + e.getMessage());
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
+        try {
+            String username = request.get("username");
+            String password = request.get("password");
+
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(username, password)
+            );
+
+            String token = jwtUtil.generateToken(username);
+            Map<String, String> response = new HashMap<>();
+            response.put("token", token);
+            return ResponseEntity.ok(response);
+
+        } catch (Exception ex) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("error", "Invalid username or password"));
         }
     }
-
 
 }

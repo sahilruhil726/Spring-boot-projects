@@ -1,0 +1,41 @@
+package com.propertyapp.property.controller;
+
+
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import com.propertyapp.property.entity.VendorService;
+
+
+import com.propertyapp.property.service.ServiceManager;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/services")
+public class ServiceController {
+
+    @Autowired
+    private ServiceManager serviceListingService;
+
+    @PostMapping("/add")
+    public ResponseEntity<VendorService> addService(@RequestBody VendorService service) {
+        VendorService createdService = serviceListingService.addService(service);
+        return ResponseEntity.ok(createdService);
+    }
+
+    @PutMapping("/{id}/edit")
+    public ResponseEntity<VendorService> editService(@PathVariable String id, @RequestBody VendorService service) {
+        VendorService updatedService = serviceListingService.editService(id, service);
+        return ResponseEntity.ok(updatedService);
+    }
+
+    @GetMapping("/agent/{agentId}")
+    public ResponseEntity<List<VendorService>> getAgentServices(@PathVariable String agentId) {
+        List<VendorService> services = serviceListingService.getServicesByAgentId(agentId);
+        return ResponseEntity.ok(services);
+    }
+}
+
