@@ -7,6 +7,7 @@ package com.propertyapp.property.controller;
 
 
 import java.util.HashMap;
+
 import java.util.Map;
 
 import javax.naming.AuthenticationException;
@@ -26,6 +27,8 @@ import com.propertyapp.dto.JwtUtil;
 import com.propertyapp.property.entity.AppUser;
 import com.propertyapp.property.rep.AppUserRepository;
 import com.propertyapp.property.service.CustomUserDetailsService;
+import com.propertyapp.property.service.ReferralService;
+
 
 @RestController
 @RequestMapping("/api/auth")
@@ -36,6 +39,9 @@ public class AuthController {
     
     @Autowired
     CustomUserDetailsService customUserDetailsService;
+    
+    @Autowired
+    ReferralService referralService;
     
 
     @Autowired
@@ -48,7 +54,7 @@ public class AuthController {
     private JwtUtil jwtUtil;
 
     @PostMapping("/register")
-    public ResponseEntity<?> registerUser(@RequestBody AppUser appUser) {
+    public ResponseEntity<?> registerUser(@RequestBody AppUser appUser, @RequestParam(required = false) String referralLink) {
         if (appUser.getUsername() == null || appUser.getPassword() == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body("Username and password are required.");
@@ -65,6 +71,11 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body("Invalid role. Allowed roles are USER or AGENT.");
         }
+        if (referralLink != null) {
+            referralService.markReferralAsSuccessful(referralLink, appUser.getId());
+        }
+
+        
 
         appUser.setPassword(passwordEncoder.encode(appUser.getPassword()));
         appUser.setRole(role.toUpperCase());
