@@ -5,6 +5,9 @@ package com.propertyapp.property.controller;
 
 import com.propertyapp.property.entity.AgentProfile;
 import com.propertyapp.property.service.AgentProfileService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +21,7 @@ public class AgentProfileController {
 
     // Create a new agent profile
     @PostMapping("/create")
-    public ResponseEntity<AgentProfile> createAgentProfile(@RequestBody AgentProfile profile) {
+    public ResponseEntity<AgentProfile> createAgentProfile(@Valid @RequestBody AgentProfile profile) {
         AgentProfile createdProfile = agentProfileService.createProfile(profile);
         return ResponseEntity.ok(createdProfile);
     }
@@ -27,7 +30,7 @@ public class AgentProfileController {
     @PutMapping("/{id}/update")
     public ResponseEntity<AgentProfile> updateAgentProfile(
             @PathVariable String id,
-            @RequestBody AgentProfile profile) {
+            @Valid @RequestBody AgentProfile profile) {
         AgentProfile updatedProfile = agentProfileService.updateProfile(id, profile);
         return ResponseEntity.ok(updatedProfile);
     }

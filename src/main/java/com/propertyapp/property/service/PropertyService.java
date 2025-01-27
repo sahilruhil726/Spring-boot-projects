@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 
 import com.propertyapp.dto.PropertyUploadRequest;
 import com.propertyapp.property.entity.Property;
-
+import com.propertyapp.property.rep.AgentProfileRepository;
 import com.propertyapp.property.rep.PropertyRepository;
 
 @Service
@@ -35,7 +35,12 @@ public class PropertyService {
         }
     }
     public void uploadProperty(PropertyUploadRequest request) {
-        // Map PropertyUploadRequest to Property entity
+    	
+    	 // Custom Validation: Ensure at least one image is provided
+        if (request.getImages().length == 0) {
+            throw new IllegalArgumentException("At least one image is required.");
+        }
+        
         Property property = new Property();
         property.setCity(request.getCity());
         property.setArea(request.getArea());
@@ -46,7 +51,7 @@ public class PropertyService {
         property.setAgentContact(request.getAgentContact());
         property.setAgentId(request.getAgentId());
 
-        // Save property to the database
+        
         propertyRepository.save(property);
     }
 }

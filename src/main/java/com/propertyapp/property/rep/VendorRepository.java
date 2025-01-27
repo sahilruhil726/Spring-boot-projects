@@ -10,6 +10,7 @@ import com.propertyapp.property.entity.Vendor;
 import java.util.List;
 
 public interface VendorRepository extends MongoRepository<Vendor, String> {
-    List<Vendor> findByServicesContaining(String serviceName); // Search by service name
+    List<Vendor> findByServicesContaining(String serviceName);
+    List<Vendor> findByAvailability(String availability);
 }
 

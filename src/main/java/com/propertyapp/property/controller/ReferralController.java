@@ -50,12 +50,6 @@ public class ReferralController {
         return ResponseEntity.ok(referrals);
     }
 
-    /**
-     * Endpoint to fetch total commission for a referrer.
-     *
-     * @param referrerId ID of the user/agent whose commission is being fetched.
-     * @return Total commission amount for the referrer.
-     */
     @GetMapping("/commissions/{referrerId}")
     public ResponseEntity<?> getTotalCommission(@PathVariable String referrerId) {
         double totalCommission = referralService.getTotalCommission(referrerId);

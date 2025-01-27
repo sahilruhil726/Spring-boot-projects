@@ -13,10 +13,10 @@ public class CorsConfig {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**") // Adjust the mapping as needed
+                registry.addMapping("/**") 
                     .allowedMethods("GET", "POST", "PUT", "DELETE")
                     .allowedHeaders("*")
-                    .allowedOrigins("*"); // Adjust origins as needed
+                    .allowedOrigins("*");
             }
         };
     }

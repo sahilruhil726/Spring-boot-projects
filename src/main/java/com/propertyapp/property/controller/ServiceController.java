@@ -11,6 +11,8 @@ import com.propertyapp.property.entity.VendorService;
 
 import com.propertyapp.property.service.ServiceManager;
 
+import jakarta.validation.Valid;
+
 import java.util.List;
 
 @RestController
@@ -21,13 +23,13 @@ public class ServiceController {
     private ServiceManager serviceListingService;
 
     @PostMapping("/add")
-    public ResponseEntity<VendorService> addService(@RequestBody VendorService service) {
+    public ResponseEntity<VendorService> addService(@Valid @RequestBody VendorService service) {
         VendorService createdService = serviceListingService.addService(service);
         return ResponseEntity.ok(createdService);
     }
 
     @PutMapping("/{id}/edit")
-    public ResponseEntity<VendorService> editService(@PathVariable String id, @RequestBody VendorService service) {
+    public ResponseEntity<VendorService> editService(@PathVariable String id,@Valid @RequestBody VendorService service) {
         VendorService updatedService = serviceListingService.editService(id, service);
         return ResponseEntity.ok(updatedService);
     }
