@@ -6,6 +6,7 @@ package com.propertyapp.property.controller;
 
 
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 
 import java.util.Map;
@@ -26,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 import com.propertyapp.dto.JwtUtil;
 import com.propertyapp.property.entity.AppUser;
 import com.propertyapp.property.rep.AppUserRepository;
+import com.propertyapp.property.response.ApiResponse;
 import com.propertyapp.property.service.CustomUserDetailsService;
 import com.propertyapp.property.service.ReferralService;
 
@@ -54,33 +56,67 @@ public class AuthController {
     private JwtUtil jwtUtil;
 
     @PostMapping("/register")
-    public ResponseEntity<?> registerUser(@RequestBody AppUser appUser, @RequestParam(required = false) String referralLink) {
+    public ResponseEntity<ApiResponse<Object>> registerUser(
+            @RequestBody AppUser appUser, 
+            @RequestParam(required = false) String referralLink) {
+
+        // Validate username and password
         if (appUser.getUsername() == null || appUser.getPassword() == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Username and password are required.");
+                    .body(new ApiResponse<>(
+                            HttpStatus.BAD_REQUEST.value(),
+                            "Username and password are required.",
+                            LocalDateTime.now(),
+                            "Validation Error",
+                            null
+                    ));
         }
 
+        // Check if the username already exists
         if (appUserRepository.findByUsername(appUser.getUsername()).isPresent()) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body("Username already exists.");
+                    .body(new ApiResponse<>(
+                            HttpStatus.CONFLICT.value(),
+                            "Username already exists.",
+                            LocalDateTime.now(),
+                            "Conflict Error",
+                            null
+                    ));
         }
-        String role = appUser.getRole(); // Extract role from request
+
+        // Validate role
+        String role = appUser.getRole();
         if (role == null || role.isEmpty()) {
             role = "USER"; // Default to USER
         } else if (!role.equalsIgnoreCase("USER") && !role.equalsIgnoreCase("AGENT")) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Invalid role. Allowed roles are USER or AGENT.");
+                    .body(new ApiResponse<>(
+                            HttpStatus.BAD_REQUEST.value(),
+                            "Invalid role. Allowed roles are USER or AGENT.",
+                            LocalDateTime.now(),
+                            "Validation Error",
+                            null
+                    ));
         }
+
+        // Handle referral link
         if (referralLink != null) {
             referralService.markReferralAsSuccessful(referralLink, appUser.getId());
         }
 
-        
-
+        // Save the user
         appUser.setPassword(passwordEncoder.encode(appUser.getPassword()));
         appUser.setRole(role.toUpperCase());
         appUserRepository.save(appUser);
-        return ResponseEntity.ok("User registered successfully.");
+
+        // Return a success response
+        return ResponseEntity.ok(new ApiResponse<>(
+                HttpStatus.OK.value(),
+                "User registered successfully.",
+                LocalDateTime.now(),
+                null,
+                appUser // Return the registered user as data
+        ));
     }
 
 

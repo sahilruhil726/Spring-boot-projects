@@ -30,18 +30,26 @@ public class GlobalResponseAdvice implements ResponseBodyAdvice<Object> {
                                   org.springframework.http.server.ServerHttpRequest request, 
                                   org.springframework.http.server.ServerHttpResponse response) {
 
-        // If the body is already an ApiResponse, return it as-is
+    	// Skip if the body is already an ApiResponse or in case of an error
+
+        // Check if the response body is already an ApiResponse
         if (body instanceof ApiResponse) {
             return body;
         }
+        // Add a check for non-2xx status indirectly
+        if (response instanceof org.springframework.http.server.ServletServerHttpResponse) {
+            int status = ((org.springframework.http.server.ServletServerHttpResponse) response).getServletResponse().getStatus();
+            if (status < 200 || status >= 300) {
+                return body; // Do not wrap non-2xx responses
+            }
+        }
 
-        // Create a standard response wrapping the body
-        return new ApiResponse(
+        return new ApiResponse<>(
                 HttpStatus.OK.value(),
                 "Request processed successfully",
                 LocalDateTime.now(),
-                null,  // No errors
-                body   // Data
+                null, // No errors
+                body  // Actual response data
         );
     }
 }
