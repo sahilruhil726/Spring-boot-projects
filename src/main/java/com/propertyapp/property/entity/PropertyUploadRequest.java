@@ -1,8 +1,4 @@
-package com.propertyapp.dto;
-
-
-
-
+package com.propertyapp.property.entity;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;

@@ -1,9 +1,5 @@
 package com.propertyapp.property.service;
 
-
-
-
-
 import com.propertyapp.property.entity.AppUser;
 import com.propertyapp.property.rep.AppUserRepository;
 import org.springframework.beans.factory.annotation.Autowired;

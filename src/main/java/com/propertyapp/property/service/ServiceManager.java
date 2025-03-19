@@ -1,9 +1,5 @@
 package com.propertyapp.property.service;
 
-
-
-
-
 import com.propertyapp.property.entity.VendorService; // Your entity class
 
 import org.springframework.beans.factory.annotation.Autowired;

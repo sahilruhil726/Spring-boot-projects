@@ -1,6 +1,5 @@
 package com.propertyapp.config;
 
-
 import java.util.List;
 
 import org.springframework.context.annotation.Bean;
@@ -18,8 +17,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import com.propertyapp.dto.JwtFilter;
 import com.propertyapp.property.service.CustomUserDetailsService;
+import com.propertyapp.utility.JwtFilter;
 
 @Configuration
 public class WebSecurityConfig {
@@ -38,7 +37,12 @@ public class WebSecurityConfig {
         http.cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**").permitAll() // Allow login and registration
+                .requestMatchers("/api/auth/**",
+                		       "/swagger-ui/**",
+                		       "/v3/api-docs/**",
+                		       "/swagger-ui.html",
+                		       "/webjars/**"
+                		).permitAll() // Allow login and registration
                 .anyRequest().authenticated()
             )
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

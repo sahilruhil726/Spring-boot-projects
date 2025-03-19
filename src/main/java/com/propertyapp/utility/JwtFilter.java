@@ -1,4 +1,4 @@
-package com.propertyapp.dto;
+package com.propertyapp.utility;
 
 
 

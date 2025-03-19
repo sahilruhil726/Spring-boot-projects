@@ -1,8 +1,5 @@
 package com.propertyapp.property.controller;
 
-
-
-
 import com.propertyapp.property.entity.AgentProfile;
 import com.propertyapp.property.response.ApiResponse;
 import com.propertyapp.property.service.AgentProfileService;

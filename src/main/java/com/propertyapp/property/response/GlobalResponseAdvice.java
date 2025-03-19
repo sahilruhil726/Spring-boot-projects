@@ -2,7 +2,6 @@ package com.propertyapp.property.response;
 
 
 import org.springframework.core.MethodParameter;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageConverter;
@@ -18,7 +17,15 @@ public class GlobalResponseAdvice implements ResponseBodyAdvice<Object> {
     // Ensure this applies only to the classes you want
     @Override
     public boolean supports(MethodParameter returnType, Class<? extends HttpMessageConverter<?>> converterType) {
-        // This can be customized to exclude certain controllers or types
+    	 Class<?> declaringClass = returnType.getDeclaringClass();
+         
+         // ✅ Null check to avoid NullPointerException
+         if (declaringClass != null) {
+             String packageName = declaringClass.getPackageName();
+             // ✅ Exclude Swagger's internal APIs from being wrapped
+             if (packageName.startsWith("org.springdoc")) {
+                 return false;
+             }}
         return true;
     }
 
@@ -43,6 +50,10 @@ public class GlobalResponseAdvice implements ResponseBodyAdvice<Object> {
                 return body; // Do not wrap non-2xx responses
             }
         }
+        if (body instanceof String) {
+            return body;
+        }
+
 
         return new ApiResponse<>(
                 HttpStatus.OK.value(),
