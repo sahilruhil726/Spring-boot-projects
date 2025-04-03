@@ -2,8 +2,24 @@ package com.propertyapp.property.entity;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 
 public class PropertyUploadRequest {
+
+    @NotBlank(message = "Property name is required")
+    private String propertyName;
+
+    @NotEmpty(message = "At least one image or video is required")
+    private String[] mediaUrls;
+
+    @NotBlank(message = "Property type is required")
+    private String propertyType;
+
+    @NotNull(message = "Amount is required")
+    private Double amount;
+
+    @NotBlank(message = "Property description is required")
+    private String description;
 
     @NotBlank(message = "City is required")
     private String city;
@@ -17,95 +33,44 @@ public class PropertyUploadRequest {
     @NotBlank(message = "Address is required")
     private String address;
 
-    private String description;
+    @NotBlank(message = "Agent name is required")
+    private String agentName;
 
-    @NotEmpty(message = "At least one image is required")
-    private String[] images;
+    @NotBlank(message = "Agent mobile number is required")
+    private String agentMobile;
 
-    @NotBlank(message = "Agent contact is required")
-    private String agentContact;
+    // Getters and Setters (same as Property class)
 
-    @NotBlank(message = "Agent ID is required")
-    private String agentId;
+    public String getPropertyName() { return propertyName; }
+    public void setPropertyName(String propertyName) { this.propertyName = propertyName; }
 
-    // Getters and Setters
-    public String getCity() {
-        return city;
-    }
+    public String[] getMediaUrls() { return mediaUrls; }
+    public void setMediaUrls(String[] mediaUrls) { this.mediaUrls = mediaUrls; }
 
-    public void setCity(String city) {
-        this.city = city;
-    }
+    public String getPropertyType() { return propertyType; }
+    public void setPropertyType(String propertyType) { this.propertyType = propertyType; }
 
-    public String getArea() {
-        return area;
-    }
+    public Double getAmount() { return amount; }
+    public void setAmount(Double amount) { this.amount = amount; }
 
-    public void setArea(String area) {
-        this.area = area;
-    }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 
-    public String getSector() {
-        return sector;
-    }
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
 
-    public void setSector(String sector) {
-        this.sector = sector;
-    }
+    public String getArea() { return area; }
+    public void setArea(String area) { this.area = area; }
 
-    public String getAddress() {
-        return address;
-    }
+    public String getSector() { return sector; }
+    public void setSector(String sector) { this.sector = sector; }
 
-    public void setAddress(String address) {
-        this.address = address;
-    }
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
 
-    public String getDescription() {
-        return description;
-    }
+    public String getAgentName() { return agentName; }
+    public void setAgentName(String agentName) { this.agentName = agentName; }
 
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public String[] getImages() {
-        return images;
-    }
-
-    public void setImages(String[] images) {
-        this.images = images;
-    }
-
-    public String getAgentContact() {
-        return agentContact;
-    }
-
-    public void setAgentContact(String agentContact) {
-        this.agentContact = agentContact;
-    }
-
-    public String getAgentId() {
-        return agentId;
-    }
-
-    public void setAgentId(String agentId) {
-        this.agentId = agentId;
-    }
-
-    @Override
-    public String toString() {
-        return "PropertyUploadRequest{" +
-                "city='" + city + '\'' +
-                ", area='" + area + '\'' +
-                ", sector='" + sector + '\'' +
-                ", address='" + address + '\'' +
-                ", description='" + description + '\'' +
-                ", images=" + String.join(", ", images) +
-                ", agentContact='" + agentContact + '\'' +
-                ", agentId='" + agentId + '\'' +
-                '}';
-    }
+    public String getAgentMobile() { return agentMobile; }
+    public void setAgentMobile(String agentMobile) { this.agentMobile = agentMobile; }
 }
-
-

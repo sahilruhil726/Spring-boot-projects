@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -59,6 +60,17 @@ public class AdminController {
                 })
                 .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).body(null));
     }
+    
+    @DeleteMapping("/users/{userId}")
+    public ResponseEntity<?> deleteUser(@PathVariable String userId) {
+        if (!appUserRepository.existsById(userId)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
+        }
+
+        appUserRepository.deleteById(userId);
+        return ResponseEntity.ok("User deleted successfully");
+    }
+    
     @GetMapping("/agents")
     public ResponseEntity<List<AgentProfile>> getAllAgents() {
         List<AgentProfile> agents = agentProfileRepository.findAll();
@@ -85,30 +97,33 @@ public class AdminController {
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
+    
+    @DeleteMapping("/agents/{agentId}")
+    public ResponseEntity<?> deleteAgent(@PathVariable String agentId) {
+        if (!agentProfileRepository.existsById(agentId)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
+        }
+
+        agentProfileRepository.deleteById(agentId);
+        return ResponseEntity.ok("Agent deleted successfully");
+    }
+    
     @GetMapping("/properties")
     public ResponseEntity<List<Property>> getAllProperties() {
         List<Property> properties = propertyRepository.findAll();
         return ResponseEntity.ok(properties);
     }
-    @PutMapping("/properties/{id}")
-    public ResponseEntity<Property> updateProperty(@PathVariable String id, @RequestBody Property updatedProperty) {
-        
-        Property existingProperty = propertyRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Property not found with ID: " + id));
-
-        
-        existingProperty.setCity(updatedProperty.getCity());
-        existingProperty.setArea(updatedProperty.getArea());
-        existingProperty.setSector(updatedProperty.getSector());
-        existingProperty.setAddress(updatedProperty.getAddress());
-        existingProperty.setDescription(updatedProperty.getDescription());
-        existingProperty.setImages(updatedProperty.getImages());
-        existingProperty.setAgentContact(updatedProperty.getAgentContact());
-
-        
-        Property savedProperty = propertyRepository.save(existingProperty);
-        return ResponseEntity.ok(savedProperty);
-    }
     
+    
+    @DeleteMapping("/properties/{id}")
+    public ResponseEntity<?> deleteProperty(@PathVariable("id") String id) {
+        if (!propertyRepository.existsById(id)) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Property not found");
+        }
+
+        propertyRepository.deleteById(id);
+        return ResponseEntity.ok("Property deleted successfully");
+    }
+
 }
 

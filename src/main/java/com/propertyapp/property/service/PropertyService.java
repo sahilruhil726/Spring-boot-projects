@@ -1,13 +1,11 @@
 package com.propertyapp.property.service;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import com.propertyapp.property.entity.Property;
 import com.propertyapp.property.entity.PropertyUploadRequest;
 import com.propertyapp.property.rep.PropertyRepository;
+import java.util.List;
 
 @Service
 public class PropertyService {
@@ -16,7 +14,6 @@ public class PropertyService {
     private PropertyRepository propertyRepository;
 
     public List<Property> searchProperties(String city, String area, String sector) {
-        
         city = city != null ? city.trim() : null;
         area = area != null ? area.trim() : null;
         sector = sector != null ? sector.trim() : null;
@@ -29,24 +26,30 @@ public class PropertyService {
             return propertyRepository.findByCity(city);
         }
     }
+
     public void uploadProperty(PropertyUploadRequest request) {
-    	
-    	 // Custom Validation: Ensure at least one image is provided
-        if (request.getImages().length == 0) {
-            throw new IllegalArgumentException("At least one image is required.");
+        if (request.getMediaUrls().length == 0) {
+            throw new IllegalArgumentException("At least one image or video is required.");
         }
-        
+
         Property property = new Property();
+        property.setPropertyName(request.getPropertyName());
+        property.setMediaUrls(request.getMediaUrls());
+        property.setPropertyType(request.getPropertyType());
+        property.setAmount(request.getAmount());
+        property.setDescription(request.getDescription());
         property.setCity(request.getCity());
         property.setArea(request.getArea());
         property.setSector(request.getSector());
         property.setAddress(request.getAddress());
-        property.setDescription(request.getDescription());
-        property.setImages(request.getImages());
-        property.setAgentContact(request.getAgentContact());
-        property.setAgentId(request.getAgentId());
+        property.setAgentName(request.getAgentName());
+        property.setAgentMobile(request.getAgentMobile());
 
-        
         propertyRepository.save(property);
+    }
+    
+    public Property getPropertyById(String propertyId) {
+        return propertyRepository.findById(propertyId)
+                .orElseThrow(() -> new RuntimeException("Property not found with ID: " + propertyId));
     }
 }

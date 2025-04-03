@@ -2,163 +2,83 @@ package com.propertyapp.property.entity;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
-
-import java.util.Arrays;
+import jakarta.validation.constraints.NotNull;
 
 @Document(collection = "properties")
 public class Property {
 
     @Id
     private String id;
-    
-    @NotBlank(message = "City is required.")
-    @Size(max = 50, message = "City name cannot exceed 50 characters.")
-    private String city;
-    
-    @NotBlank(message = "Area is required.")
-    @Size(max = 50, message = "Area name cannot exceed 50 characters.")
-    private String area;
-    
-    @NotBlank(message = "Sector is required.")
-    @Size(max = 50, message = "Sector name cannot exceed 50 characters.")
-    private String sector;
-    
-    @NotBlank(message = "Address is required.")
-    @Size(max = 200, message = "Address cannot exceed 200 characters.")
-    private String address;
-    
-    @NotBlank(message = "Description is required.")
-    @Size(max = 500, message = "Description cannot exceed 500 characters.")
+
+    @NotBlank(message = "Property name is required")
+    private String propertyName;
+
+    @NotEmpty(message = "At least one image or video is required")
+    private String[] mediaUrls;  // Updated from images to include videos as well
+
+    @NotBlank(message = "Property type is required")
+    private String propertyType; // Example: Apartment, Villa, Land
+
+    @NotNull(message = "Amount is required")
+    private Double amount;
+
+    @NotBlank(message = "Property description is required")
     private String description;
-    
-    @NotEmpty(message = "At least one image is required.")
-    private String[] images;
-    
-    @NotBlank(message = "Agent contact is required.")
-    @Pattern(regexp = "^[0-9]{10}$", message = "Agent contact must be a 10-digit number.")
-    private String agentContact;
-    
-    @NotBlank(message = "Agent ID is required.")
-    private String agentId;
-   
 
-   
-    public Property() {
-    }
+    @NotBlank(message = "City is required")
+    private String city;
 
-   
-    public Property(String id, String city, String area, String sector, String address, 
-                    String description, String[] images, String agentContact,String agentId) {
-        this.id = id;
-        this.city = city;
-        this.area = area;
-        this.sector = sector;
-        this.address = address;
-        this.description = description;
-        this.images = images;
-        this.agentContact = agentContact;
-        this.agentId = agentId;
-        
-    }
+    @NotBlank(message = "Area is required")
+    private String area;
 
-   
+    @NotBlank(message = "Sector is required")
+    private String sector;
 
+    @NotBlank(message = "Address is required")
+    private String address;
 
-	
-    public String getAgentId() {
-		return agentId;
-	}
+    @NotBlank(message = "Agent name is required")
+    private String agentName;
 
+    @NotBlank(message = "Agent mobile number is required")
+    private String agentMobile;
 
-	public void setAgentId(String agentId) {
-		this.agentId = agentId;
-	}
+    // Getters and Setters
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
 
+    public String getPropertyName() { return propertyName; }
+    public void setPropertyName(String propertyName) { this.propertyName = propertyName; }
 
-	public String getId() {
-        return id;
-    }
+    public String[] getMediaUrls() { return mediaUrls; }
+    public void setMediaUrls(String[] mediaUrls) { this.mediaUrls = mediaUrls; }
 
-    public void setId(String id) {
-        this.id = id;
-    }
+    public String getPropertyType() { return propertyType; }
+    public void setPropertyType(String propertyType) { this.propertyType = propertyType; }
 
-    public String getCity() {
-        return city;
-    }
+    public Double getAmount() { return amount; }
+    public void setAmount(Double amount) { this.amount = amount; }
 
-    public void setCity(String city) {
-        this.city = city;
-    }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
 
-    public String getArea() {
-        return area;
-    }
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
 
-    public void setArea(String area) {
-        this.area = area;
-    }
+    public String getArea() { return area; }
+    public void setArea(String area) { this.area = area; }
 
-    public String getSector() {
-        return sector;
-    }
+    public String getSector() { return sector; }
+    public void setSector(String sector) { this.sector = sector; }
 
-    public void setSector(String sector) {
-        this.sector = sector;
-    }
+    public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
 
-    public String getAddress() {
-        return address;
-    }
+    public String getAgentName() { return agentName; }
+    public void setAgentName(String agentName) { this.agentName = agentName; }
 
-    public void setAddress(String address) {
-        this.address = address;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public String[] getImages() {
-        return images;
-    }
-
-    public void setImages(String[] images) {
-        this.images = images;
-    }
-
-    public String getAgentContact() {
-        return agentContact;
-    }
-
-    public void setAgentContact(String agentContact) {
-        this.agentContact = agentContact;
-    }
-
-
-	@Override
-	public String toString() {
-		return "Property [id=" + id + ", city=" + city + ", area=" + area + ", sector=" + sector + ", address="
-				+ address + ", description=" + description + ", images=" + Arrays.toString(images) + ", agentContact="
-				+ agentContact + ", agentId=" + agentId + "]";
-	}
-
-
-	
-
-
-	
-
-    
-
-
+    public String getAgentMobile() { return agentMobile; }
+    public void setAgentMobile(String agentMobile) { this.agentMobile = agentMobile; }
 }
