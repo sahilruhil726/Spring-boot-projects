@@ -1,55 +1,54 @@
 package com.propertyapp.property.controller;
 
+
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.propertyapp.property.entity.VendorService;
-import com.propertyapp.property.rep.ServiceRepository;
-
-import com.propertyapp.property.service.ServiceManager;
-
-
-import jakarta.validation.Valid;
+import com.propertyapp.property.entity.Service;
+import com.propertyapp.property.service.ServiceService;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/services")
+@RequestMapping("/api/services") // Base URL for all service APIs
+@CrossOrigin(origins = "http://localhost:3000") // Allow frontend requests
 public class ServiceController {
 
     @Autowired
-    private ServiceManager serviceListingService;
-    
-    @Autowired
-    private ServiceRepository servicerepository;
+    private ServiceService serviceService;
 
-    @PostMapping("/add")
-    public ResponseEntity<VendorService> addService(@Valid @RequestBody VendorService service) {
-        VendorService createdService = serviceListingService.addService(service);
-        return ResponseEntity.ok(createdService);
+    // ✅ 1. Add a new service
+    @PostMapping
+    public ResponseEntity<Service> addService(@RequestBody Service service) {
+        return ResponseEntity.ok(serviceService.addService(service));
     }
 
-    @PutMapping("/{id}/edit")
-    public ResponseEntity<VendorService> editService(@PathVariable String id,@Valid @RequestBody VendorService service) {
-        VendorService updatedService = serviceListingService.editService(id, service);
-        return ResponseEntity.ok(updatedService);
+    // ✅ 2. Get all services
+    @GetMapping
+    public ResponseEntity<List<Service>> getAllServices() {
+        return ResponseEntity.ok(serviceService.getAllServices());
     }
 
-    @GetMapping("/agent/{agentId}")
-    public ResponseEntity<List<VendorService>> getAgentServices(@PathVariable String agentId) {
-        List<VendorService> services = serviceListingService.getServicesByAgentId(agentId);
-        return ResponseEntity.ok(services);
+    // ✅ 3. Get service by ID
+    @GetMapping("/{id}")
+    public ResponseEntity<Service> getServiceById(@PathVariable String id) {
+        Optional<Service> service = serviceService.getServiceById(id);
+        return service.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
-    @DeleteMapping("/vendor/{id}")
-    public ResponseEntity<?> deleteVendor(@PathVariable String id) {
-        if (!servicerepository.existsById(id)) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Vendor not found");
-        }
 
-        servicerepository.deleteById(id);; // Calling the service method to delete the vendor
-        return ResponseEntity.ok("Vendor deleted successfully");
+    // ✅ 4. Update service
+    @PutMapping("/{id}")
+    public ResponseEntity<Service> updateService(@PathVariable String id, @RequestBody Service service) {
+        return ResponseEntity.ok(serviceService.updateService(id, service));
+    }
+
+    // ✅ 5. Delete service
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteService(@PathVariable String id) {
+        serviceService.deleteService(id);
+        return ResponseEntity.ok("Service deleted successfully");
     }
 }
 

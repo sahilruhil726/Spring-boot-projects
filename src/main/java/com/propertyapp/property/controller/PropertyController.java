@@ -2,14 +2,19 @@ package com.propertyapp.property.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+
+import com.propertyapp.property.entity.AppUser;
 import com.propertyapp.property.entity.Property;
 import com.propertyapp.property.entity.PropertyUploadRequest;
+import com.propertyapp.property.rep.AppUserRepository;
 import com.propertyapp.property.service.PropertyService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/properties")
@@ -18,6 +23,9 @@ public class PropertyController {
 
     @Autowired
     private PropertyService propertyService;
+    
+    @Autowired
+    private AppUserRepository appUserRepository;
 
     @GetMapping("/search")
     @Operation(summary = "Search properties", description = "Search properties by city, area, or sector")
@@ -31,7 +39,15 @@ public class PropertyController {
     @PostMapping("/upload")
     @Operation(summary = "Add property", description = "Add a new property to the system")
     public ResponseEntity<String> uploadProperty(@Valid @RequestBody PropertyUploadRequest propertyUploadRequest) {
-        propertyService.uploadProperty(propertyUploadRequest);
+    	String username = SecurityContextHolder.getContext().getAuthentication().getName();
+    	// Get user ID from DB using username
+        Optional<AppUser> userOpt = appUserRepository.findByUsername(username);
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(404).body("User not found");
+        }
+
+        String userId = userOpt.get().getId();
+        propertyService.uploadProperty(propertyUploadRequest,userId);
         return ResponseEntity.ok("Property saved successfully");
     }
     

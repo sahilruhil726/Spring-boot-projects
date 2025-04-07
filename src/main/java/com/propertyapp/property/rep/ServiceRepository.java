@@ -1,18 +1,10 @@
 package com.propertyapp.property.rep;
 
-
-
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.stereotype.Repository;
 
-import com.propertyapp.property.entity.VendorService;
+import com.propertyapp.property.entity.Service;
 
-import java.util.List;
-
-public interface ServiceRepository extends MongoRepository<VendorService, String> {
-    List<VendorService> findByAgentId(String agentId); // Custom query method
+@Repository
+public interface ServiceRepository extends MongoRepository<Service, String> {
 }
-
-
-
-
-

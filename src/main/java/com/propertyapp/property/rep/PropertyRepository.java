@@ -13,6 +13,10 @@ public interface PropertyRepository extends MongoRepository<Property, String> {
     List<Property> findByCityAndArea(String city, String area);
 
     List<Property> findByCity(String city);
+    
     Optional<Property> findById(String id);
+    
+    List<Property> findByUserId(String userId);
+
 }
 
