@@ -56,4 +56,11 @@ public class PropertyController {
         Property property = propertyService.getPropertyById(propertyId);
         return ResponseEntity.ok(property);
     }
+    @GetMapping("/user/{userId}")
+    @Operation(summary = "Get properties by user ID", description = "Returns all properties uploaded by a specific user")
+    public ResponseEntity<List<Property>> getPropertiesByUserId(@PathVariable String userId) {
+        List<Property> properties = propertyService.getPropertiesByUserId(userId);
+        return ResponseEntity.ok(properties);
+    }
+
 }

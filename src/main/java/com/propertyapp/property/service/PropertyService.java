@@ -54,4 +54,8 @@ public class PropertyService {
         return propertyRepository.findById(propertyId)
                 .orElseThrow(() -> new RuntimeException("Property not found with ID: " + propertyId));
     }
+    public List<Property> getPropertiesByUserId(String userId) {
+        return propertyRepository.findByUserId(userId);
+    }
+
 }
