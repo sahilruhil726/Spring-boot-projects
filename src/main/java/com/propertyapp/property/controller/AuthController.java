@@ -98,6 +98,12 @@ public class AuthController {
         appUser.setPassword(passwordEncoder.encode(appUser.getPassword()));
         appUser.setRole(role.toUpperCase());
         appUserRepository.save(appUser);
+        
+        String token = jwtUtil.generateToken(appUser.getUsername());
+        
+        Map<String, Object> responseData = new HashMap<>();
+        responseData.put("user", appUser);
+        responseData.put("token", token);
 
         // Return a success response
         return ResponseEntity.ok(new ApiResponse<>(
@@ -105,7 +111,7 @@ public class AuthController {
                 "User registered successfully.",
                 LocalDateTime.now(),
                 null,
-                appUser // Return the registered user as data
+                responseData // Return the registered user as data
         ));
     }
 
