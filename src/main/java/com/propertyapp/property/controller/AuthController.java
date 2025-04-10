@@ -116,7 +116,7 @@ public class AuthController {
     }
 
 
-    @PostMapping("/login")
+    @GetMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
         try {
             String username = request.get("username");

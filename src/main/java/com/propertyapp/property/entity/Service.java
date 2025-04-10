@@ -15,8 +15,18 @@ public class Service {
     private String agentFirmName; // SMT Enterprises
 
     private Double amount; // Service price
+    
+    private String userId;
 
-    // ✅ Constructors
+    public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+
+	// ✅ Constructors
     public Service() {
     }
 

@@ -2,12 +2,22 @@ package com.propertyapp.property.controller;
 
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.propertyapp.property.entity.AppUser;
 import com.propertyapp.property.entity.Service;
+import com.propertyapp.property.entity.ServiceDTO;
+import com.propertyapp.property.rep.AppUserRepository;
+import com.propertyapp.property.rep.ServiceRepository;
+import com.propertyapp.property.response.ApiResponse;
 import com.propertyapp.property.service.ServiceService;
 
+import io.swagger.v3.oas.annotations.Operation;
+
+import java.security.Principal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,12 +28,42 @@ public class ServiceController {
 
     @Autowired
     private ServiceService serviceService;
+    
+    @Autowired
+    private AppUserRepository appUserRepository;
+    
+    @Autowired
+    private ServiceRepository serviceRepository;
 
     // ✅ 1. Add a new service
     @PostMapping
-    public ResponseEntity<Service> addService(@RequestBody Service service) {
-        return ResponseEntity.ok(serviceService.addService(service));
+    public ResponseEntity<?> addService(@RequestBody ServiceDTO serviceDTO, Principal principal) {
+        String username = principal.getName();
+        Optional<AppUser> userOpt = appUserRepository.findByUsername(username);
+
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(401).body(new ApiResponse<>(
+                    401,
+                    "Unauthorized: Invalid user.",
+                    LocalDateTime.now(),
+                    "User not found",
+                    null
+            ));
+        }
+
+        AppUser user = userOpt.get();
+
+        Service service = new Service();
+        service.setServiceType(serviceDTO.getServiceType());
+        service.setAgentFirmName(serviceDTO.getAgentFirmName());
+        service.setAmount(serviceDTO.getAmount());
+        service.setUserId(user.getId());
+
+        Service savedService = serviceService.addService(service);
+
+        return ResponseEntity.ok(service);
     }
+
 
     // ✅ 2. Get all services
     @GetMapping
@@ -50,5 +90,28 @@ public class ServiceController {
         serviceService.deleteService(id);
         return ResponseEntity.ok("Service deleted successfully");
     }
+    @GetMapping("/user/{userId}")
+    @Operation(summary = "Get services by user ID", description = "Returns all services uploaded by a specific user")
+    public ResponseEntity<?> getServicesByUserId(@PathVariable String userId) {
+        List<Service> services = serviceService.getServicesByUserId(userId);
+
+        if (services.isEmpty()) {
+            // Send error manually — won't be wrapped by GlobalResponseAdvice
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(
+                            HttpStatus.NOT_FOUND.value(),
+                            "No services found for userId: " + userId,
+                            LocalDateTime.now(),
+                            "User ID not found or has no services",
+                            null
+                    ));
+        }
+
+        // ✅ Will be wrapped by GlobalResponseAdvice
+        return ResponseEntity.ok(services);
+    }
+
+
+
 }
 
