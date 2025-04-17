@@ -9,13 +9,10 @@ import com.propertyapp.property.entity.AppUser;
 import com.propertyapp.property.entity.Property;
 import com.propertyapp.property.entity.PropertyUploadRequest;
 import com.propertyapp.property.rep.AppUserRepository;
-import com.propertyapp.property.response.ApiResponse;
 import com.propertyapp.property.service.PropertyService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,19 +38,17 @@ public class PropertyController {
 
     @PostMapping("/upload")
     @Operation(summary = "Add property", description = "Add a new property to the system")
-    public ResponseEntity<?> uploadProperty(@Valid @RequestBody PropertyUploadRequest propertyUploadRequest) {
+    public ResponseEntity<String> uploadProperty(@Valid @RequestBody PropertyUploadRequest propertyUploadRequest) {
     	String username = SecurityContextHolder.getContext().getAuthentication().getName();
     	// Get user ID from DB using username
-    	Optional<AppUser> userOpt = appUserRepository.findByUsername(username);
+        Optional<AppUser> userOpt = appUserRepository.findByUsername(username);
         if (userOpt.isEmpty()) {
-            return ResponseEntity.status(404).body(new ApiResponse<>(
-                    404, "User not found", LocalDateTime.now(), "Authentication Error", null
-            ));
+            return ResponseEntity.status(404).body("User not found");
         }
 
         String userId = userOpt.get().getId();
-        Property savedproperty = propertyService.uploadProperty(propertyUploadRequest,userId);
-        return ResponseEntity.ok(savedproperty);
+        propertyService.uploadProperty(propertyUploadRequest,userId);
+        return ResponseEntity.ok("Property saved successfully");
     }
     
     @GetMapping("/{propertyId}")

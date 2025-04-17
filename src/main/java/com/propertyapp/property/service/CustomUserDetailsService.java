@@ -26,4 +26,5 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .roles(appUser.getRole()) // Ensure roles are correctly fetched
                 .build();
     }
+    
 }
