@@ -27,7 +27,7 @@ public class PropertyService {
         }
     }
 
-    public void uploadProperty(PropertyUploadRequest request, String userId) {
+    public Property uploadProperty(PropertyUploadRequest request, String userId) {
         if (request.getMediaUrls().length == 0) {
             throw new IllegalArgumentException("At least one image or video is required.");
         }
@@ -47,7 +47,7 @@ public class PropertyService {
         property.setUserId(userId);
 
 
-        propertyRepository.save(property);
+        return propertyRepository.save(property);
     }
     
     public Property getPropertyById(String propertyId) {
