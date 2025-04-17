@@ -22,6 +22,31 @@ public class AppUser {
 
 	private String approvedByAdminId;
 	private String createdByAdminId;
+	
+	 private String email;
+	    
+	    private String mobilenumber;
+	    
+	    private String serviceType;
+	    // Getters and Setters
+	    public String getServiceType() {
+			return serviceType;
+		}
+		public void setServiceType(String serviceType) {
+			this.serviceType = serviceType;
+		}
+		public String getEmail() {
+			return email;
+		}
+		public void setEmail(String email) {
+			this.email = email;
+		}
+		public String getMobilenumber() {
+			return mobilenumber;
+		}
+		public void setMobilenumber(String mobilenumber) {
+			this.mobilenumber = mobilenumber;
+		}
 
 	public List<String> getPropertySaleDetails() {
 		return propertySaleDetails;

@@ -44,5 +44,8 @@ public class ServiceService {
     public void deleteService(String id) {
         serviceRepository.deleteById(id);
     }
+    public List<Service> getServicesByUserId(String userId) {
+        return serviceRepository.findByUserId(userId);
+    }
 }
 
