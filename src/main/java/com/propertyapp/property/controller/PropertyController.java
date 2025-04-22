@@ -45,11 +45,11 @@ public class PropertyController {
     public ResponseEntity<?> uploadProperty(@Valid @RequestBody PropertyUploadRequest propertyUploadRequest) {
     	String username = SecurityContextHolder.getContext().getAuthentication().getName();
     	// Get user ID from DB using username
-    	Optional<AppUser> userOpt = appUserRepository.findByUsername(username);
+        Optional<AppUser> userOpt = appUserRepository.findByUsername(username);
         if (userOpt.isEmpty()) {
-            return ResponseEntity.status(404).body(new ApiResponse<>(
-                    404, "User not found", LocalDateTime.now(), "Authentication Error", null
-            ));
+        	 return ResponseEntity.status(404).body(new ApiResponse<>(
+                     404, "User not found", LocalDateTime.now(), "Authentication Error", null
+             ));
         }
 
         String userId = userOpt.get().getId();

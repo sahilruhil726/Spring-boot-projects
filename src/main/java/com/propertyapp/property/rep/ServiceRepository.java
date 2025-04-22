@@ -10,5 +10,4 @@ import com.propertyapp.property.entity.Service;
 @Repository
 public interface ServiceRepository extends MongoRepository<Service, String> {
 	List<Service> findByUserId(String userId);
-
 }

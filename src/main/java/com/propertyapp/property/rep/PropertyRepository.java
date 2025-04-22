@@ -17,9 +17,12 @@ public interface PropertyRepository extends MongoRepository<Property, String> {
     Optional<Property> findById(String id);
     
     List<Property> findByUserId(String userId);
+
     
     long countByUserId(String userId);
 
+
+    Optional<Property> findByPropertyName(String propertyName);
 
 }
 

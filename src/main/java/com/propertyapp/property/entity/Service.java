@@ -16,6 +16,7 @@ public class Service {
 
     private Double amount;// Service price
     
+
     private String mobileNumber;
     
     public String getMobileNumber() {
@@ -28,15 +29,17 @@ public class Service {
 
 	private String userId;
 
+
+    // ✅ Constructors
+
     public String getUserId() {
 		return userId;
 	}
-
 	public void setUserId(String userId) {
 		this.userId = userId;
 	}
 
-	// ✅ Constructors
+    // ✅ Constructors
     public Service() {
     }
 

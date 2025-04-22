@@ -1,6 +1,5 @@
 package com.propertyapp.property.controller;
 
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,21 +25,19 @@ import java.util.Optional;
 @CrossOrigin(origins = "http://localhost:3000") // Allow frontend requests
 public class ServiceController {
 
-    @Autowired
-    private ServiceService serviceService;
-    
-    @Autowired
-    private AppUserRepository appUserRepository;
-    
-    @Autowired
-    private ServiceRepository serviceRepository;
+	@Autowired
+	private AppUserRepository appUserRepository;
 
-    // ✅ 1. Add a new service
-    @PostMapping
-    public ResponseEntity<?> addService(@RequestBody ServiceDTO serviceDTO, Principal principal) {
+	@Autowired
+	private ServiceRepository serviceRepository;
+	@Autowired
+	private ServiceService serviceService;
+
+	// ✅ 1. Add a new service
+	@PostMapping
+	public ResponseEntity<?> addService(@RequestBody ServiceDTO serviceDTO, Principal principal) {
         String username = principal.getName();
         Optional<AppUser> userOpt = appUserRepository.findByUsername(username);
-
         if (userOpt.isEmpty()) {
             return ResponseEntity.status(401).body(new ApiResponse<>(
                     401,
@@ -50,27 +47,22 @@ public class ServiceController {
                     null
             ));
         }
-
         AppUser user = userOpt.get();
-
         Service service = new Service();
         service.setServiceType(serviceDTO.getServiceType());
         service.setAgentFirmName(serviceDTO.getAgentFirmName());
         service.setAmount(serviceDTO.getAmount());
         service.setMobileNumber(serviceDTO.getMobileNumber());
         service.setUserId(user.getId());
-
         Service savedService = serviceService.addService(service);
-
         return ResponseEntity.ok(service);
     }
 
-
-    // ✅ 2. Get all services
-    @GetMapping
-    public ResponseEntity<List<Service>> getAllServices() {
-        return ResponseEntity.ok(serviceService.getAllServices());
-    }
+	// ✅ 2. Get all services
+	@GetMapping
+	public ResponseEntity<List<Service>> getAllServices() {
+		return ResponseEntity.ok(serviceService.getAllServices());
+	}
 
     // ✅ 3. Get service by ID
     @GetMapping("/{id}")
@@ -123,6 +115,4 @@ public class ServiceController {
     }
 
 
-
 }
-

@@ -2,7 +2,6 @@ package com.propertyapp.property.service;
 
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
 
 import com.propertyapp.property.entity.Service;
 import com.propertyapp.property.rep.ServiceRepository;
@@ -55,7 +54,5 @@ public class ServiceService {
     public List<Service> getServicesByUserId(String userId) {
         return serviceRepository.findByUserId(userId);
     }
-
-
 }
 
