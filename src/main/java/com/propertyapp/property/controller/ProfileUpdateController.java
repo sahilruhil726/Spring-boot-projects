@@ -3,9 +3,13 @@ package com.propertyapp.property.controller;
 import com.propertyapp.property.entity.AppUser;
 import com.propertyapp.property.rep.AppUserRepository;
 import com.propertyapp.property.response.ApiResponse;
+
+import io.swagger.v3.oas.annotations.Operation;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -61,5 +65,30 @@ public class ProfileUpdateController {
                 existingUser
         ));
     }
+    @PostMapping("/join-agent")
+    @Operation(summary = "Join as Agent", description = "Submit a request to join as an agent")
+    public ResponseEntity<ApiResponse<String>> joinAsAgentRequest() {
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+
+        Optional<AppUser> userOpt = appUserRepository.findByUsername(username);
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(404, "User not found", LocalDateTime.now(), null, null));
+        }
+
+        AppUser user = userOpt.get();
+
+        if (!user.getRole().equals("USER")) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse<>(400, "Only users can request to become agents", LocalDateTime.now(), null, null));
+        }
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(200, "Request submitted successfully", LocalDateTime.now(), null, "Your request has been submitted successfully.")
+        );
+    }
+
+
+
 }
 

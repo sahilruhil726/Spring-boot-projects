@@ -5,10 +5,19 @@ public class ServiceDTO {
     private String serviceType;
     private String agentFirmName;
     private Double amount;
+    private String mobileNumber;
 
   
 
-    // Getters and setters
+    public String getMobileNumber() {
+		return mobileNumber;
+	}
+
+	public void setMobileNumber(String mobileNumber) {
+		this.mobileNumber = mobileNumber;
+	}
+
+	// Getters and setters
     public String getServiceType() {
         return serviceType;
     }

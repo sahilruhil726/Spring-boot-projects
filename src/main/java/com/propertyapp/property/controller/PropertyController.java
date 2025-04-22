@@ -1,6 +1,7 @@
 package com.propertyapp.property.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
@@ -58,7 +59,16 @@ public class PropertyController {
     
     @GetMapping("/{propertyId}")
     public ResponseEntity<Property> getPropertyDetails(@PathVariable String propertyId) {
-        Property property = propertyService.getPropertyById(propertyId);
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        Optional<AppUser> userOpt = appUserRepository.findByUsername(username);
+
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        String userId = userOpt.get().getId();
+
+        Property property = propertyService.getPropertyByIdAndTrackView(propertyId, userId);
         return ResponseEntity.ok(property);
     }
     @GetMapping("/user/{userId}")
@@ -67,5 +77,6 @@ public class PropertyController {
         List<Property> properties = propertyService.getPropertiesByUserId(userId);
         return ResponseEntity.ok(properties);
     }
+    
 
 }

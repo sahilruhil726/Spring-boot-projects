@@ -57,6 +57,7 @@ public class ServiceController {
         service.setServiceType(serviceDTO.getServiceType());
         service.setAgentFirmName(serviceDTO.getAgentFirmName());
         service.setAmount(serviceDTO.getAmount());
+        service.setMobileNumber(serviceDTO.getMobileNumber());
         service.setUserId(user.getId());
 
         Service savedService = serviceService.addService(service);
@@ -85,11 +86,21 @@ public class ServiceController {
     }
 
     // ✅ 5. Delete service
-    @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteService(@PathVariable String id) {
-        serviceService.deleteService(id);
-        return ResponseEntity.ok("Service deleted successfully");
+    @DeleteMapping("/{serviceId}")
+    @Operation(summary = "Delete a service", description = "Deletes a service by its ID")
+    public ResponseEntity<ApiResponse<String>> deleteService(@PathVariable String serviceId) {
+        boolean deleted = serviceService.deleteServiceById(serviceId);
+
+        if (!deleted) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(404, "Service not found", LocalDateTime.now(), null, null));
+        }
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(200, "Service deleted successfully", LocalDateTime.now(), null, "Service with ID " + serviceId + " was deleted.")
+        );
     }
+
     @GetMapping("/user/{userId}")
     @Operation(summary = "Get services by user ID", description = "Returns all services uploaded by a specific user")
     public ResponseEntity<?> getServicesByUserId(@PathVariable String userId) {

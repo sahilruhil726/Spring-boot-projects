@@ -42,9 +42,16 @@ public class ServiceService {
     }
 
     // ✅ Delete service
-    public void deleteService(String id) {
-        serviceRepository.deleteById(id);
+    public boolean deleteServiceById(String serviceId) {
+        Optional<Service> serviceOpt = serviceRepository.findById(serviceId);
+        if (serviceOpt.isEmpty()) {
+            return false;
+        }
+
+        serviceRepository.deleteById(serviceId);
+        return true;
     }
+
     public List<Service> getServicesByUserId(String userId) {
         return serviceRepository.findByUserId(userId);
     }

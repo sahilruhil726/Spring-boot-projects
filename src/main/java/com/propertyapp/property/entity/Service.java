@@ -14,9 +14,19 @@ public class Service {
 
     private String agentFirmName; // SMT Enterprises
 
-    private Double amount; // Service price
+    private Double amount;// Service price
     
-    private String userId;
+    private String mobileNumber;
+    
+    public String getMobileNumber() {
+		return mobileNumber;
+	}
+
+	public void setMobileNumber(String mobileNumber) {
+		this.mobileNumber = mobileNumber;
+	}
+
+	private String userId;
 
     public String getUserId() {
 		return userId;

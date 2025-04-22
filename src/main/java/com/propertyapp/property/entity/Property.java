@@ -1,5 +1,8 @@
 package com.propertyapp.property.entity;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import jakarta.validation.constraints.NotBlank;
@@ -47,8 +50,17 @@ public class Property {
     
     @NotBlank(message = "User ID is required")
     private String userId;
+    
+    private Set<String> viewedByUsers;
 
-    // Getters and Setters
+    
+	public Set<String> getViewedByUsers() {
+		return viewedByUsers;
+	}
+	public void setViewedByUsers(Set<String> viewedByUsers) {
+		this.viewedByUsers = viewedByUsers;
+	}
+	// Getters and Setters
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
 

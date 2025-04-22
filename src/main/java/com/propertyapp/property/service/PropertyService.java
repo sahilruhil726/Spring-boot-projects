@@ -1,17 +1,30 @@
 package com.propertyapp.property.service;
 
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import com.propertyapp.property.entity.AppUser;
 import com.propertyapp.property.entity.Property;
 import com.propertyapp.property.entity.PropertyUploadRequest;
+import com.propertyapp.property.entity.UserPropertyStatsResponse;
+import com.propertyapp.property.rep.AppUserRepository;
 import com.propertyapp.property.rep.PropertyRepository;
+
+import java.util.HashSet;
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class PropertyService {
 
     @Autowired
     private PropertyRepository propertyRepository;
+    
+    @Autowired
+    private AppUserRepository appUserRepository;
 
     public List<Property> searchProperties(String city, String area, String sector) {
         city = city != null ? city.trim() : null;
@@ -57,5 +70,82 @@ public class PropertyService {
     public List<Property> getPropertiesByUserId(String userId) {
         return propertyRepository.findByUserId(userId);
     }
+    public boolean deletePropertyById(String propertyId) {
+        Optional<Property> propertyOpt = propertyRepository.findById(propertyId);
+        if (propertyOpt.isPresent()) {
+            propertyRepository.deleteById(propertyId);
+            return true;
+        }
+        return false;
+    }
+
+    public Property updatePropertyByAdmin(String propertyId, PropertyUploadRequest request) {
+        Optional<Property> existingOpt = propertyRepository.findById(propertyId);
+        if (existingOpt.isEmpty()) {
+            throw new NoSuchElementException("Property not found with ID: " + propertyId);
+        }
+
+        Property property = existingOpt.get();
+        property.setPropertyName(request.getPropertyName());
+        property.setMediaUrls(request.getMediaUrls());
+        property.setPropertyType(request.getPropertyType());
+        property.setAmount(request.getAmount());
+        property.setDescription(request.getDescription());
+        property.setCity(request.getCity());
+        property.setArea(request.getArea());
+        property.setSector(request.getSector());
+        property.setAddress(request.getAddress());
+        property.setAgentName(request.getAgentName());
+        property.setAgentMobile(request.getAgentMobile());
+
+        return propertyRepository.save(property); // Return updated property
+    }
+    public Property getPropertyByIdAndTrackView(String propertyId, String userId) {
+        Property property = propertyRepository.findById(propertyId)
+                .orElseThrow(() -> new RuntimeException("Property not found with id: " + propertyId));
+
+        if (property.getViewedByUsers() == null) {
+            property.setViewedByUsers(new HashSet<>());
+        }
+
+        // Only add if not already viewed
+        if (!property.getViewedByUsers().contains(userId)) {
+            property.getViewedByUsers().add(userId);
+            propertyRepository.save(property); // Save the update
+        }
+
+        return property;
+    }
+
+    
+    public UserPropertyStatsResponse getUserPropertyStats(String userId) {
+        Optional<AppUser> userOpt = appUserRepository.findById(userId);
+        if (userOpt.isEmpty()) {
+            throw new RuntimeException("User not found");
+        }
+
+        AppUser user = userOpt.get();
+
+        // Count how many properties the user uploaded
+        long propertyUploadCount = propertyRepository.countByUserId(userId);
+
+        // Fetch all properties uploaded by user
+        List<Property> properties = propertyRepository.findByUserId(userId);
+
+        // Count unique views (add all userIds from each property's viewedByUsers set)
+        Set<String> totalViewers = new HashSet<>();
+        for (Property property : properties) {
+            if (property.getViewedByUsers() != null) {
+                totalViewers.addAll(property.getViewedByUsers());
+            }
+        }
+
+        long totalViewsCount = totalViewers.size();
+
+        return new UserPropertyStatsResponse(user.getUsername(), propertyUploadCount, totalViewsCount);
+    }
+
+
+
 
 }
