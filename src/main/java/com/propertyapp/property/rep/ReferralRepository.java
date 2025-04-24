@@ -7,4 +7,5 @@ import java.util.List;
 public interface ReferralRepository extends MongoRepository<Referral, String> {
     List<Referral> findByReferrerId(String referrerId);
     Referral findByReferralLink(String referralLink);
+    int countByReferrerId(String referrerId);
 }

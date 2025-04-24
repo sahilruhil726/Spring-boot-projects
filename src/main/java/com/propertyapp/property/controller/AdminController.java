@@ -1,7 +1,10 @@
 package com.propertyapp.property.controller;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -11,19 +14,23 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.propertyapp.property.entity.AgentProfile;
+import com.propertyapp.property.dto.AppUserResponseDTO;
+import com.propertyapp.property.dto.AppUserUpdateDTO;
+import com.propertyapp.property.dto.ReferralStatsResponse;
 import com.propertyapp.property.entity.AppUser;
 import com.propertyapp.property.entity.Property;
 import com.propertyapp.property.entity.PropertyUploadRequest;
 import com.propertyapp.property.entity.UserPropertyStatsResponse;
-import com.propertyapp.property.rep.AgentProfileRepository;
 import com.propertyapp.property.rep.AppUserRepository;
 import com.propertyapp.property.rep.PropertyRepository;
 import com.propertyapp.property.response.ApiResponse;
+import com.propertyapp.property.service.AppUserService;
 import com.propertyapp.property.service.PropertyService;
+import com.propertyapp.property.service.ReferralService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
@@ -34,121 +41,172 @@ public class AdminController {
 
     @Autowired
     private AppUserRepository appUserRepository;
-    
-    @Autowired
-    private AgentProfileRepository agentProfileRepository;
 
     @Autowired
     private PropertyRepository propertyRepository;
     
     @Autowired
     private PropertyService propertyService;
+    
+    @Autowired
+    private ReferralService referralService;
+    
+    @Autowired
+    private AppUserService appUserService;
    
 
     
     @GetMapping("/users")
-    public ResponseEntity<List<AppUser>> getAllUsers() {
-        return ResponseEntity.ok(appUserRepository.findAll());
-    }
+    @Operation(summary = "Get all users", description = "Fetches all users with the role USER")
+    public ResponseEntity<ApiResponse<List<AppUserResponseDTO>>> getAllUsers() {
+        // Fetch all users with role "USER"
+        List<AppUser> users = appUserRepository.findByRoleIgnoreCase("USER");
 
-    
-    @GetMapping("/users/{id}")
-    public ResponseEntity<AppUser> getUserById(@PathVariable String id) {
-        return appUserRepository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).body(null));
-    }
-
-    
-    @PutMapping("/users/{id}")
-    public ResponseEntity<AppUser> updateUser(@PathVariable String id, @RequestBody AppUser updatedUser) {
-        return appUserRepository.findById(id)
-                .map(user -> {
-                    user.setUsername(updatedUser.getUsername());
-                    
-                    user.setRole(updatedUser.getRole());
-                    return ResponseEntity.ok(appUserRepository.save(user));
-                })
-                .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).body(null));
-    }
-    
-    @DeleteMapping("/users/{userId}")
-    public ResponseEntity<ApiResponse<String>> deleteUser(@PathVariable String userId) {
-        if (!appUserRepository.existsById(userId)) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse<>(
-                            404,
-                            "User not found",
-                            LocalDateTime.now(),
-                            "User ID not present in database",
-                            null
-                    ));
+        if (users.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+                    new ApiResponse<>(HttpStatus.NOT_FOUND.value(), "No users found", LocalDateTime.now(), null, null));
         }
 
-        appUserRepository.deleteById(userId);
+        List<AppUserResponseDTO> responseDTOList = users.stream().map(user -> {
+            AppUserResponseDTO responseDTO = new AppUserResponseDTO();
+            responseDTO.setId(user.getId());
+            responseDTO.setUsername(user.getUsername());
+            responseDTO.setRole(user.getRole());
+            responseDTO.setApproved(user.isApproved());
+            return responseDTO;
+        }).collect(Collectors.toList());
+
+        return ResponseEntity.ok(new ApiResponse<>(
+                HttpStatus.OK.value(),
+                "Users fetched successfully",
+                LocalDateTime.now(),
+                null,
+                responseDTOList
+        ));
+    }
+
+    
+    @PutMapping("/users/update")
+    @Operation(summary = "Update multiple users", description = "Updates name, phone, and password for multiple users with role USER")
+    public ResponseEntity<ApiResponse<String>> updateUsers(@RequestBody List<AppUserUpdateDTO> updateDTOList) {
+
+        List<String> updatedUsers = new ArrayList<>();
+
+        for (AppUserUpdateDTO updateDTO : updateDTOList) {
+            Optional<AppUser> userOptional = appUserRepository.findByUsername(updateDTO.getName());
+
+            if (userOptional.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+                        new ApiResponse<>(HttpStatus.NOT_FOUND.value(), "User not found", LocalDateTime.now(), null, null));
+            }
+
+            AppUser user = userOptional.get();
+
+            // Restrict to users with role USER
+            if (!"USER".equalsIgnoreCase(user.getRole())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                        new ApiResponse<>(HttpStatus.FORBIDDEN.value(), "Only user users can be updated", LocalDateTime.now(), null, null));
+            }
+
+            // Update user fields
+            if (updateDTO.getName() != null) {
+                user.setUsername(updateDTO.getName());
+            }
+            if (updateDTO.getPhone() != null) {
+                user.setMobilenumber(updateDTO.getPhone());
+            }
+
+            appUserRepository.save(user);
+            updatedUsers.add(user.getUsername());
+        }
+
+        return ResponseEntity.ok(new ApiResponse<>(
+                HttpStatus.OK.value(),
+                "Users updated successfully: " + String.join(", ", updatedUsers),
+                LocalDateTime.now(),
+                null,
+                null
+        ));
+    }
+
+    
+    @DeleteMapping("/users/{id}")
+    @Operation(summary = "Delete user account", description = "Allows self-deletion or deletion by admin")
+    public ResponseEntity<ApiResponse<Void>> deleteUser(
+            @PathVariable String id,
+            @RequestHeader("requesterId") String requesterId,
+            @RequestHeader("requesterRole") String requesterRole) {
+
+        appUserService.deleteUser(id, requesterId, requesterRole);
+
         return ResponseEntity.ok(
-                new ApiResponse<>(
-                        200,
-                        "User deleted successfully",
-                        LocalDateTime.now(),
-                        null,
-                        "User with ID " + userId + " was deleted."
-                )
+            new ApiResponse<>(
+                HttpStatus.OK.value(),
+                "User deleted successfully",
+                LocalDateTime.now(),
+                null,
+                null
+            )
         );
     }
 
-    
-    @GetMapping("/agents")
-    public ResponseEntity<List<AgentProfile>> getAllAgents() {
-        List<AgentProfile> agents = agentProfileRepository.findAll();
-        return ResponseEntity.ok(agents);
-    }
 
-    @GetMapping("/agents/{id}")
-    public ResponseEntity<AgentProfile> getAgentById(@PathVariable String id) {
-        return agentProfileRepository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
-    }
 
     
-    @PutMapping("/agents/{id}")
-    public ResponseEntity<AgentProfile> updateAgent(@PathVariable String id, @RequestBody AgentProfile updatedProfile) {
-        return agentProfileRepository.findById(id)
-                .map(agentProfile -> {
-                    agentProfile.setName(updatedProfile.getName());
-                    agentProfile.setContactInfo(updatedProfile.getContactInfo());
-                    agentProfile.setService(updatedProfile.getService());
-                    AgentProfile savedProfile = agentProfileRepository.save(agentProfile);
-                    return ResponseEntity.ok(savedProfile);
-                })
-                .orElse(ResponseEntity.notFound().build());
-    }
-    
-    @DeleteMapping("/agents/{agentId}")
-    public ResponseEntity<?> deleteAgent(@PathVariable String agentId) {
-        if (!agentProfileRepository.existsById(agentId)) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-            		.body(new ApiResponse<>(
-                            404,
-                            "Agent not found",
-                            LocalDateTime.now(),
-                            "Agent ID not present in database",
-                            null)
-            				);
-            		
-        }
-
-        agentProfileRepository.deleteById(agentId);
+    @GetMapping("/admin/agents")
+    @Operation(summary = "Get all agents", description = "Returns list of users with agent role")
+    public ResponseEntity<ApiResponse<List<AppUserResponseDTO>>> getAllAgents() {
+        List<AppUserResponseDTO> agents = appUserService.getAllAgents();
         return ResponseEntity.ok(new ApiResponse<>(
-                200,
-                "Agent deleted successfully",
+                HttpStatus.OK.value(),
+                "Agents fetched successfully",
                 LocalDateTime.now(),
                 null,
-                "Agent with ID " + agentId + " was deleted."
-        )
-        		
-        		);
+                agents
+        ));
+    }
+
+    
+    @PutMapping("/admin/update-user/{userId}")
+    @Operation(summary = "Update agent info", description = "Updates name, phone, and password for an agent only")
+    public ResponseEntity<ApiResponse<String>> updateAgentUser(
+            @PathVariable String userId,
+            @RequestBody AppUserUpdateDTO updateDTO) {
+
+        Optional<AppUser> userOptional = appUserRepository.findById(userId);
+
+        if (userOptional.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+                    new ApiResponse<>(HttpStatus.NOT_FOUND.value(), "User not found", LocalDateTime.now(), null, null));
+        }
+
+        AppUser user = userOptional.get();
+
+        // Restrict to users with role AGENT
+        if (!"AGENT".equalsIgnoreCase(user.getRole())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+                    new ApiResponse<>(HttpStatus.FORBIDDEN.value(), "Only agent users can be updated", LocalDateTime.now(), null, null));
+        }
+
+        if (updateDTO.getName() != null) {
+            user.setUsername(updateDTO.getName());
+        }
+
+        if (updateDTO.getPhone() != null) {
+            user.setMobilenumber(updateDTO.getPhone());
+        }
+
+       
+
+        appUserRepository.save(user);
+
+        return ResponseEntity.ok(new ApiResponse<>(
+                HttpStatus.OK.value(),
+                "Agent updated successfully",
+                LocalDateTime.now(),
+                null,
+                null
+        ));
     }
     
     @GetMapping("/properties")
@@ -208,6 +266,20 @@ public class AdminController {
                 response
         ));
     }
+    @GetMapping("/stats/{userId}")
+    public ResponseEntity<ApiResponse<ReferralStatsResponse>> getReferralStats(@PathVariable String userId) {
+        ReferralStatsResponse stats = referralService.getReferralStats(userId);
+        return ResponseEntity.ok(
+            new ApiResponse<>(
+                HttpStatus.OK.value(),
+                "Referral stats fetched successfully",
+                LocalDateTime.now(),
+                null,
+                stats
+            )
+        );
+    }
+
 
 
 }

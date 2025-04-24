@@ -1,6 +1,9 @@
 package com.propertyapp.property.service;
 
+import com.propertyapp.property.dto.ReferralStatsResponse;
+import com.propertyapp.property.entity.AppUser;
 import com.propertyapp.property.entity.Referral;
+import com.propertyapp.property.rep.AppUserRepository;
 import com.propertyapp.property.rep.ReferralRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,6 +18,9 @@ public class ReferralService {
 
     @Autowired
     private ReferralRepository referralRepository;
+    
+    @Autowired
+    private AppUserRepository appUserRepository;
 
     public Referral createReferral(String referrerId, String referralLink, double commissionAmount) {
         Referral referral = new Referral();
@@ -55,5 +61,21 @@ public class ReferralService {
                 .mapToDouble(Referral::getCommissionAmount)
                 .sum();
     }
+    public ReferralStatsResponse getReferralStats(String userId) {
+        AppUser user = appUserRepository.findById(userId)
+            .orElseThrow(() -> new RuntimeException("User not found"));
+
+        int totalReferrals = referralRepository.countByReferrerId(userId);
+        double totalEarnings = user.getTotalEarnings() != null ? user.getTotalEarnings() : 0.0;
+
+        return new ReferralStatsResponse(
+            user.getUsername(),
+            user.getReferralLink(),
+            user.getReferredBy(),
+            totalReferrals,
+            totalEarnings
+        );
+    }
+
 }
 

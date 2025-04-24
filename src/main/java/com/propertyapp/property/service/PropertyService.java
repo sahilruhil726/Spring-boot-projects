@@ -10,6 +10,7 @@ import com.propertyapp.property.entity.PropertyUploadRequest;
 import com.propertyapp.property.entity.UserPropertyStatsResponse;
 import com.propertyapp.property.rep.AppUserRepository;
 import com.propertyapp.property.rep.PropertyRepository;
+import com.propertyapp.property.rep.PropertySaleDetailRepository;
 
 import java.util.HashSet;
 import java.util.List;
@@ -25,6 +26,9 @@ public class PropertyService {
     
     @Autowired
     private AppUserRepository appUserRepository;
+    
+    @Autowired
+    private PropertySaleDetailRepository saleRepository;
 
     public List<Property> searchProperties(String city, String area, String sector) {
         city = city != null ? city.trim() : null;
@@ -141,8 +145,10 @@ public class PropertyService {
         }
 
         long totalViewsCount = totalViewers.size();
+        long finalizedSalesCount = saleRepository.countByUserId(userId);
 
-        return new UserPropertyStatsResponse(user.getUsername(), propertyUploadCount, totalViewsCount);
+
+        return new UserPropertyStatsResponse(user.getUsername(), propertyUploadCount, totalViewsCount,finalizedSalesCount);
     }
 
 

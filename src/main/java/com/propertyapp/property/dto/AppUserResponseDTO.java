@@ -10,6 +10,17 @@ public class AppUserResponseDTO {
 	public void setId(String id) {
 		this.id = id;
 	}
+	public AppUserResponseDTO() {
+		super();
+		// TODO Auto-generated constructor stub
+	}
+	public AppUserResponseDTO(String id, String username, String role, boolean approved) {
+		super();
+		this.id = id;
+		this.username = username;
+		this.role = role;
+		this.approved = approved;
+	}
 	public String getUsername() {
 		return username;
 	}

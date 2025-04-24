@@ -104,5 +104,16 @@ public class AppUserService {
 
 		return users.stream().map(mapper::toDto).collect(Collectors.toList());
 	}
+	public List<AppUserResponseDTO> getAllAgents() {
+	    return appUserRepository.findByRoleIgnoreCase("AGENT").stream()
+	            .map(user -> new AppUserResponseDTO(
+	                    user.getId(),
+	                    user.getUsername(),
+	                    user.getRole(),
+	                    user.isApproved()
+	            )).collect(Collectors.toList());
+	}
+
+
 
 }

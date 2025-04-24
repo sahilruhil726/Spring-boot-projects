@@ -5,14 +5,17 @@ public class UserPropertyStatsResponse {
     private String username;
     private long propertyUploadCount;
     private long totalViewsCount;
+    private long salesFinalizedCount;
+    
 
     public UserPropertyStatsResponse() {
     }
 
-    public UserPropertyStatsResponse(String username, long propertyUploadCount, long totalViewsCount) {
+    public UserPropertyStatsResponse(String username, long propertyUploadCount, long totalViewsCount,long salesFinalizedCount) {
         this.username = username;
         this.propertyUploadCount = propertyUploadCount;
         this.totalViewsCount = totalViewsCount;
+        this.salesFinalizedCount = salesFinalizedCount;
     }
 
     // Getters & Setters
@@ -39,6 +42,13 @@ public class UserPropertyStatsResponse {
 
     public void setTotalViewsCount(long totalViewsCount) {
         this.totalViewsCount = totalViewsCount;
+    }
+    public long getSalesFinalizedCount() {
+        return salesFinalizedCount;
+    }
+
+    public void setSalesFinalizedCount(long salesFinalizedCount) {
+        this.salesFinalizedCount = salesFinalizedCount;
     }
 }
 

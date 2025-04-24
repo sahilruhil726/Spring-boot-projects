@@ -28,7 +28,29 @@ public class AppUser {
 	    private String mobilenumber;
 	    
 	    private String serviceType;
-	    // Getters and Setters
+	    
+	    private String referralLink;
+	    private String referredBy;
+	    private Double totalEarnings;
+	    public String getReferralLink() {
+			return referralLink;
+		}
+		public void setReferralLink(String referralLink) {
+			this.referralLink = referralLink;
+		}
+		public String getReferredBy() {
+			return referredBy;
+		}
+		public void setReferredBy(String referredBy) {
+			this.referredBy = referredBy;
+		}
+		public Double getTotalEarnings() {
+			return totalEarnings;
+		}
+		public void setTotalEarnings(Double totalEarnings) {
+			this.totalEarnings = totalEarnings;
+		}
+		// Getters and Setters
 	    public String getServiceType() {
 			return serviceType;
 		}
