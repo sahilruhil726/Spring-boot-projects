@@ -11,6 +11,7 @@ import java.util.List;
 @Mapper(componentModel = "spring")  
 public interface PropertySaleDetailMapper {
 
+	
     @Mapping(source = "userId", target = "userId")
     @Mapping(target = "propertyName", expression = "java(getPropertyName(entity))")
     PropertySaleDetailDTO toDTO(PropertySaleDetail entity);

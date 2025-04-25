@@ -46,7 +46,7 @@ public class PropertyController {
     	String username = SecurityContextHolder.getContext().getAuthentication().getName();
     	// Get user ID from DB using username
         Optional<AppUser> userOpt = appUserRepository.findByUsername(username);
-        if (userOpt.isEmpty()) {
+        if (!userOpt.isPresent()) {
         	 return ResponseEntity.status(404).body(new ApiResponse<>(
                      404, "User not found", LocalDateTime.now(), "Authentication Error", null
              ));
@@ -62,7 +62,7 @@ public class PropertyController {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         Optional<AppUser> userOpt = appUserRepository.findByUsername(username);
 
-        if (userOpt.isEmpty()) {
+        if (!userOpt.isPresent()) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 

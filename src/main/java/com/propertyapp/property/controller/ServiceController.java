@@ -38,7 +38,7 @@ public class ServiceController {
 	public ResponseEntity<?> addService(@RequestBody ServiceDTO serviceDTO, Principal principal) {
         String username = principal.getName();
         Optional<AppUser> userOpt = appUserRepository.findByUsername(username);
-        if (userOpt.isEmpty()) {
+        if (!userOpt.isPresent()) {
             return ResponseEntity.status(401).body(new ApiResponse<>(
                     401,
                     "Unauthorized: Invalid user.",

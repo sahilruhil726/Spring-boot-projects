@@ -25,7 +25,7 @@ public class GlobalResponseAdvice implements ResponseBodyAdvice<Object> {
          
          // ✅ Null check to avoid NullPointerException
          if (declaringClass != null) {
-             String packageName = declaringClass.getPackageName();
+             String packageName = declaringClass.getPackage().getName();
              // ✅ Exclude Swagger's internal APIs from being wrapped
              if (packageName.startsWith("org.springdoc")) {
                  return false;

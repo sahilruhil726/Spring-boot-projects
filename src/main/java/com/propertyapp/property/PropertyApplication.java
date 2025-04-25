@@ -13,7 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import com.propertyapp.property.entity.AppUser;
 import com.propertyapp.property.rep.AppUserRepository;
 
-@SpringBootApplication(scanBasePackages = "com.propertyapp")
+@SpringBootApplication(scanBasePackages = "com.propertyapp.*")
 public class PropertyApplication {
 	private static final Logger LOG = LoggerFactory.getLogger(PropertyApplication.class);
 	public static void main(String[] args) {
@@ -24,7 +24,7 @@ public class PropertyApplication {
 	    return args -> {
 	        Optional<AppUser> existingAdmin = repo.findByUsername("vijay.chavan@clavrit.com");
 	        
-	        if (existingAdmin.isEmpty()) {
+	        if (!existingAdmin.isPresent()) {
 	            AppUser admin = new AppUser();
 	            admin.setUsername("vijay.chavan@clavrit.com");
 	            admin.setPassword(encoder.encode("admin123"));

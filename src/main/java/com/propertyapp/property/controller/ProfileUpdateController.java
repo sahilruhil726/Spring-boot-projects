@@ -28,7 +28,7 @@ public class ProfileUpdateController {
         String username = principal.getName();
 
         Optional<AppUser> optionalUser = appUserRepository.findByUsername(username);
-        if (optionalUser.isEmpty()) {
+        if (!optionalUser.isPresent()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ApiResponse<>(HttpStatus.NOT_FOUND.value(), "User not found", LocalDateTime.now(), "Not Found", null));
         }
@@ -71,7 +71,7 @@ public class ProfileUpdateController {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
 
         Optional<AppUser> userOpt = appUserRepository.findByUsername(username);
-        if (userOpt.isEmpty()) {
+        if (!userOpt.isPresent()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ApiResponse<>(404, "User not found", LocalDateTime.now(), null, null));
         }

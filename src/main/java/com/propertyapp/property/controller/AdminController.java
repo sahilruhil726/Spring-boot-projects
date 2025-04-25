@@ -116,7 +116,7 @@ public class AdminController {
         for (AppUserUpdateDTO updateDTO : updateDTOList) {
             Optional<AppUser> userOptional = appUserRepository.findByUsername(updateDTO.getName());
 
-            if (userOptional.isEmpty()) {
+            if (!userOptional.isPresent()) {
                 return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
                         new ApiResponse<>(HttpStatus.NOT_FOUND.value(), "User not found", LocalDateTime.now(), null, null));
             }
@@ -196,7 +196,7 @@ public class AdminController {
 
         Optional<AppUser> userOptional = appUserRepository.findById(userId);
 
-        if (userOptional.isEmpty()) {
+        if (!userOptional.isPresent()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
                     new ApiResponse<>(HttpStatus.NOT_FOUND.value(), "User not found", LocalDateTime.now(), null, null));
         }
