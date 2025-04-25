@@ -84,6 +84,27 @@ public class AdminController {
                 responseDTOList
         ));
     }
+    
+    @GetMapping("/users/{id}")
+    @Operation(summary = "Get user by ID", description = "Allows user to fetch their own data or admin to fetch any user's data")
+    public ResponseEntity<ApiResponse<AppUserResponseDTO>> getUserById(
+            @PathVariable String id,
+            @RequestHeader("requesterId") String requesterId,
+            @RequestHeader("requesterRole") String requesterRole) {
+
+        AppUserResponseDTO userDto = appUserService.getUserById(id, requesterId, requesterRole);
+
+        return ResponseEntity.ok(
+            new ApiResponse<>(
+                HttpStatus.OK.value(),
+                "User fetched successfully",
+                LocalDateTime.now(),
+                null,
+                userDto
+            )
+        );
+    }
+
 
     
     @PutMapping("/users/update")
