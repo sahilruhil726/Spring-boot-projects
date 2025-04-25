@@ -11,6 +11,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -66,7 +67,8 @@ public class ReferralService {
             .orElseThrow(() -> new RuntimeException("User not found"));
 
         int totalReferrals = referralRepository.countByReferrerId(userId);
-        double totalEarnings = user.getTotalEarnings() != null ? user.getTotalEarnings() : 0.0;
+        double totalEarnings = Optional.ofNullable(user.getTotalEarnings()).orElse(0.0);
+
 
         return new ReferralStatsResponse(
             user.getUsername(),
