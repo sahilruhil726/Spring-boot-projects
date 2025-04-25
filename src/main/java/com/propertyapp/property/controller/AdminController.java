@@ -33,7 +33,7 @@ import com.propertyapp.property.service.PropertyService;
 import com.propertyapp.property.service.ReferralService;
 
 import io.swagger.v3.oas.annotations.Operation;
-import jakarta.validation.Valid;
+import javax.validation.Valid;
 
 @RestController
 @RequestMapping("/api/admin")

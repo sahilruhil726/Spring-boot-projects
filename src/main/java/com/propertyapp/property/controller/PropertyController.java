@@ -14,7 +14,7 @@ import com.propertyapp.property.response.ApiResponse;
 import com.propertyapp.property.service.PropertyService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
+import javax.validation.Valid;
 
 import java.time.LocalDateTime;
 import java.util.List;

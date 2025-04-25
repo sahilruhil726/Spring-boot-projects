@@ -1,7 +1,6 @@
 package com.propertyapp.property.exception;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 
 public class CustomAppException extends RuntimeException {
 
@@ -20,7 +19,7 @@ public class CustomAppException extends RuntimeException {
         this.status = status;
 	}
 
-	public HttpStatusCode getStatus() {
+	public HttpStatus getStatus() {
 		return null;
 	}
 }

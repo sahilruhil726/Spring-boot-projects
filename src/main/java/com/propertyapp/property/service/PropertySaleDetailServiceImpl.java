@@ -11,7 +11,7 @@ import com.propertyapp.property.rep.PropertySaleDetailRepository;
 import com.propertyapp.property.serviceinterfc.PropertySaleDetailService;
 import com.propertyapp.utility.JwtUtil;
 
-import jakarta.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
