@@ -116,33 +116,36 @@ public class AuthController {
 
 	@PostMapping("/login")
 	public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
-		try {
-			String username = request.get("username");
-			String password = request.get("password");
+	    try {
+	        String username = request.get("username");
+	        String password = request.get("password");
 
-			authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
+	        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
 
-			AppUser user = appUserRepository.findByUsername(username)
-					.orElseThrow(() -> new UsernameNotFoundException("User not found"));
+	        AppUser user = appUserRepository.findByUsername(username)
+	                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-			if ("AGENT".equalsIgnoreCase(user.getRole()) && !user.isApproved()) {
-				return ResponseEntity.status(HttpStatus.FORBIDDEN)
-						.body(Map.of("error", "Your account is awaiting admin approval."));
-			}
+	        if ("AGENT".equalsIgnoreCase(user.getRole()) && !user.isApproved()) {
+	            Map<String, String> errorResponse = new HashMap<>();
+	            errorResponse.put("error", "Your account is awaiting admin approval.");
+	            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorResponse);
+	        }
 
-			String token = jwtUtil.generateToken(username);
+	        String token = jwtUtil.generateToken(username);
 
-			Map<String, Object> response = new HashMap<>();
-			response.put("userId", user.getId());
-			response.put("username", user.getUsername());
-			response.put("role", user.getRole());
-			response.put("token", token);
+	        Map<String, Object> response = new HashMap<>();
+	        response.put("userId", user.getId());
+	        response.put("username", user.getUsername());
+	        response.put("role", user.getRole());
+	        response.put("token", token);
 
-			return ResponseEntity.ok(response);
+	        return ResponseEntity.ok(response);
 
-		} catch (Exception ex) {
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid username or password"));
-		}
+	    } catch (Exception ex) {
+	        Map<String, String> errorResponse = new HashMap<>();
+	        errorResponse.put("error", "Invalid username or password");
+	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
+	    }
 	}
 
 	@PutMapping("/admin/approve/{userId}")

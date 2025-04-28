@@ -10,7 +10,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.propertyapp.property.dto.AppUserResponseDTO;
-import com.propertyapp.property.dto.AppUserUpdateDTO;
 import com.propertyapp.property.entity.AppUser;
 import com.propertyapp.property.exception.CustomAppException;
 import com.propertyapp.property.mapper.AppUserMapper;
@@ -36,8 +35,11 @@ public class AppUserService {
 	    AppUser user = appUserRepository.findById(id)
 	            .orElseThrow(() -> new CustomAppException("User not found", HttpStatus.NOT_FOUND));
 
-	    return mapper.toDto(user);
+	    AppUserResponseDTO userDto = mapper.toDto(user);
+
+	    return userDto;
 	}
+
 
 
 	public List<AppUserResponseDTO> getAllUsers() {
@@ -53,7 +55,6 @@ public class AppUserService {
 	        throw new CustomAppException("Not authorized to update this account", HttpStatus.FORBIDDEN);
 	    }
 
-	    // Check if username is being updated and already exists for another user
 	    if (dto.getUsername() != null && !dto.getUsername().equals(user.getUsername())) {
 	        Optional<AppUser> existingUser = appUserRepository.findByUsername(dto.getUsername());
 	        if (existingUser.isPresent() && !existingUser.get().getId().equals(user.getId())) {

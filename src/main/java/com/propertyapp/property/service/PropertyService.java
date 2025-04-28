@@ -86,7 +86,7 @@ public class PropertyService {
 
     public Property updatePropertyByAdmin(String propertyId, PropertyUploadRequest request) {
         Optional<Property> existingOpt = propertyRepository.findById(propertyId);
-        if (existingOpt.isEmpty()) {
+        if (!existingOpt.isPresent()) {
             throw new NoSuchElementException("Property not found with ID: " + propertyId);
         }
 

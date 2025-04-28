@@ -43,7 +43,7 @@ public class ServiceService {
     // ✅ Delete service
     public boolean deleteServiceById(String serviceId) {
         Optional<Service> serviceOpt = serviceRepository.findById(serviceId);
-        if (serviceOpt.isEmpty()) {
+        if (!serviceOpt.isPresent()) {
             return false;
         }
 

@@ -14,6 +14,14 @@ public class AppUserMapper {
 		dto.setUsername(user.getUsername());
 		dto.setRole(user.getRole());
 		dto.setApproved(user.isApproved());
+		dto.setMobilenumber(user.getMobilenumber());
+		dto.setServiceType(user.getServiceType());
+		dto.setApprovedByAdminId(user.getApprovedByAdminId());
+		dto.setCreatedByAdminId(user.getCreatedByAdminId());
+		dto.setReferralLink(user.getReferralLink());
+		dto.setEmail(user.getEmail());
+		dto.setReferredBy(user.getReferredBy());
+		dto.setTotalEarnings(user.getTotalEarnings());
 		return dto;
 	}
 }
