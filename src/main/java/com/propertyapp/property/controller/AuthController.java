@@ -97,13 +97,11 @@ public class AuthController {
 
 		appUserRepository.save(newUser);
 
-		// If not approved yet (agent), return waiting response
 		if (!newUser.isApproved()) {
 			return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(),
 					"Registered successfully as AGENT. Awaiting admin approval.", LocalDateTime.now(), null, null));
 		}
 
-		// Generate token for approved users
 		String token = jwtUtil.generateToken(newUser.getUsername());
 
 		Map<String, Object> responseData = new HashMap<>();
@@ -149,48 +147,55 @@ public class AuthController {
 
 	@PutMapping("/admin/approve/{userId}")
 	@PreAuthorize("hasRole('ADMIN')")
-	public ResponseEntity<?> approveAgent(@PathVariable String userId) {
+	public ResponseEntity<ApiResponse<String>> approveAgent(@PathVariable String userId) {
 		AppUser agent = appUserRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
 
 		if (!"AGENT".equalsIgnoreCase(agent.getRole())) {
-			return ResponseEntity.badRequest().body("The user is not an AGENT.");
+			return ResponseEntity.badRequest().body(new ApiResponse<>(HttpStatus.BAD_REQUEST.value(),
+					"The user is not an AGENT.", LocalDateTime.now(), "Validation Error", null));
 		}
 
 		if (agent.isApproved()) {
-			return ResponseEntity.status(HttpStatus.CONFLICT).body("Agent is already approved.");
+			return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiResponse<>(HttpStatus.CONFLICT.value(),
+					"Agent is already approved.", LocalDateTime.now(), "Conflict", null));
 		}
 
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		AppUser currentAdmin = (AppUser) authentication.getPrincipal();
+		String username = authentication.getName();
+
+		AppUser currentAdmin = appUserRepository.findByUsername(username)
+				.orElseThrow(() -> new RuntimeException("Admin not found in DB."));
 
 		agent.setApproved(true);
 		agent.setApprovedByAdminId(currentAdmin.getId());
 		appUserRepository.save(agent);
 
-		// Notify agent
 		String subject = "Agent Account Approved";
 		String body = String.format(
 				"Hello %s,\n\nCongratulations! Your agent account has been approved by the admin.\nYou can now log in and access your dashboard.\n\nThanks,\nSupport Team",
 				agent.getUsername());
 		emailService.sendEmail(agent.getUsername(), subject, body);
 
-		return ResponseEntity.ok("Agent approved and notified via email.");
+		return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Agent approved and notified via email.",
+				LocalDateTime.now(), null, "Success"));
 	}
 
 	@PutMapping("/admin/reject/{userId}")
 	@PreAuthorize("hasRole('ADMIN')")
-	public ResponseEntity<?> rejectAgent(@PathVariable String userId) {
+	public ResponseEntity<ApiResponse<String>> rejectAgent(@PathVariable String userId) {
 		AppUser agent = appUserRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found"));
 
 		if (!"AGENT".equalsIgnoreCase(agent.getRole())) {
-			return ResponseEntity.badRequest().body("The user is not an AGENT.");
+			return ResponseEntity.badRequest().body(new ApiResponse<>(HttpStatus.BAD_REQUEST.value(),
+					"The user is not an AGENT.", LocalDateTime.now(), "Validation Error", null));
 		}
 
 		if (agent.isApproved()) {
-			return ResponseEntity.status(HttpStatus.CONFLICT).body("Agent is already approved. Cannot reject.");
+			return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiResponse<>(HttpStatus.CONFLICT.value(),
+					"Agent is already approved. Cannot reject.", LocalDateTime.now(), "Conflict", null));
 		}
 
-		appUserRepository.delete(agent); // Optional: you can mark as 'rejected' instead of delete
+		appUserRepository.delete(agent);
 
 		String subject = "Agent Account Rejected";
 		String body = String.format(
@@ -198,7 +203,8 @@ public class AuthController {
 				agent.getUsername());
 		emailService.sendEmail(agent.getUsername(), subject, body);
 
-		return ResponseEntity.ok("Agent rejected and notified via email.");
+		return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Agent rejected and notified via email.",
+				LocalDateTime.now(), null, "Success"));
 	}
 
 	@PostMapping("/admin/add")
