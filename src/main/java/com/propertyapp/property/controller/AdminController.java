@@ -274,19 +274,20 @@ public class AdminController {
     }
 
     
-    @GetMapping("/user-stats/{userId}")
-    @Operation(summary = "Get user property stats", description = "Returns username, property upload count, and total property views")
-    public ResponseEntity<ApiResponse<UserPropertyStatsResponse>> getUserPropertyStats(@PathVariable String userId) {
-        UserPropertyStatsResponse response = propertyService.getUserPropertyStats(userId);
+    @GetMapping("/agent-stats")
+    @Operation(summary = "Get property stats of all agents", description = "Returns stats for all users with agent role")
+    public ResponseEntity<ApiResponse<List<UserPropertyStatsResponse>>> getAllAgentStats() {
+        List<UserPropertyStatsResponse> responses = propertyService.getAllAgentPropertyStats();
 
         return ResponseEntity.ok(new ApiResponse<>(
                 HttpStatus.OK.value(),
-                "User stats fetched successfully",
+                "Agent stats fetched successfully",
                 LocalDateTime.now(),
                 null,
-                response
+                responses
         ));
     }
+
     @GetMapping("/stats/{userId}")
     public ResponseEntity<ApiResponse<ReferralStatsResponse>> getReferralStats(@PathVariable String userId) {
         ReferralStatsResponse stats = referralService.getReferralStats(userId);

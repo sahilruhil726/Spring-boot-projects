@@ -12,6 +12,7 @@ import com.propertyapp.property.rep.AppUserRepository;
 import com.propertyapp.property.rep.PropertyRepository;
 import com.propertyapp.property.rep.PropertySaleDetailRepository;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -122,34 +123,42 @@ public class PropertyService {
     }
 
     
-    public UserPropertyStatsResponse getUserPropertyStats(String userId) {
-        Optional<AppUser> userOpt = appUserRepository.findById(userId);
-        if (userOpt.isEmpty()) {
-            throw new RuntimeException("User not found");
-        }
+    public List<UserPropertyStatsResponse> getAllAgentPropertyStats() {
+        List<AppUser> agents = appUserRepository.findByRoleIgnoreCase("AGENT");
 
-        AppUser user = userOpt.get();
+        List<UserPropertyStatsResponse> statsList = new ArrayList<>();
 
-        // Count how many properties the user uploaded
-        long propertyUploadCount = propertyRepository.countByUserId(userId);
+        for (AppUser agent : agents) {
+            String agentId = agent.getId();
 
-        // Fetch all properties uploaded by user
-        List<Property> properties = propertyRepository.findByUserId(userId);
+            long propertyUploadCount = propertyRepository.countByUserId(agentId);
 
-        // Count unique views (add all userIds from each property's viewedByUsers set)
-        Set<String> totalViewers = new HashSet<>();
-        for (Property property : properties) {
-            if (property.getViewedByUsers() != null) {
-                totalViewers.addAll(property.getViewedByUsers());
+            List<Property> properties = propertyRepository.findByUserId(agentId);
+
+            Set<String> totalViewers = new HashSet<>();
+            for (Property property : properties) {
+                if (property.getViewedByUsers() != null) {
+                    totalViewers.addAll(property.getViewedByUsers());
+                }
             }
+
+            long totalViewsCount = totalViewers.size();
+
+            long finalizedSalesCount = saleRepository.countByUserId(agentId);
+
+            UserPropertyStatsResponse response = new UserPropertyStatsResponse(
+                    agent.getUsername(),
+                    propertyUploadCount,
+                    totalViewsCount,
+                    finalizedSalesCount
+            );
+
+            statsList.add(response);
         }
 
-        long totalViewsCount = totalViewers.size();
-        long finalizedSalesCount = saleRepository.countByUserId(userId);
-
-
-        return new UserPropertyStatsResponse(user.getUsername(), propertyUploadCount, totalViewsCount,finalizedSalesCount);
+        return statsList;
     }
+
 
 
 

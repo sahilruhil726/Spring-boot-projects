@@ -65,9 +65,9 @@ public class ProfileUpdateController {
                 existingUser
         ));
     }
-    @PostMapping("/join-agent")
+    @PostMapping("/join-agent/{userId}")
     @Operation(summary = "Join as Agent", description = "Submit a request to join as an agent")
-    public ResponseEntity<ApiResponse<String>> joinAsAgentRequest() {
+    public ResponseEntity<ApiResponse<String>> joinAsAgentRequest(@PathVariable String userId) {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
 
         Optional<AppUser> userOpt = appUserRepository.findByUsername(username);
