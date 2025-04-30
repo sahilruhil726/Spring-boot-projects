@@ -1,4 +1,5 @@
 package com.propertyapp.property.entity;
+
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.DBRef;
@@ -11,34 +12,37 @@ import java.time.LocalDate;
 @Document(collection = "property_sale_detail")
 public class PropertySaleDetail {
 
-    @Id
-    private String id;
+	@Id
+	private String id;
 
-    private String username;   // Buyer's username
-    @Indexed(unique = true)
-    private String contactNumber;   // Buyer's contact number
-    @Indexed(unique = true)
-    private String email;           // Buyer's email
-    private BigDecimal salePrice;   // Sale price of the property
-    private LocalDate saleDate;     // Date of sale
-    @Field("userId")
-    private String userId;			//Agents Id who sale the property.
-    
-    @DBRef
-    private Property property;
-    public PropertySaleDetail() {}
+	private String username; // Buyer's username
+	@Indexed(unique = true)
+	private String contactNumber; // Buyer's contact number
+	@Indexed(unique = true)
+	private String email; // Buyer's email
+	private BigDecimal salePrice; // Sale price of the property
+	private LocalDate saleDate; // Date of sale
+	@Field("userId")
+	private String userId; // Agents Id who sale the property.
 
-    public PropertySaleDetail(String username, String contactNumber, String email,
-                               BigDecimal salePrice, LocalDate saleDate) {
-        this.username = username;
-        this.contactNumber = contactNumber;
-        this.email = email;
-        this.salePrice = salePrice;
-        this.saleDate = saleDate;
-    }
+	@DBRef
+	private Property property;
 
+	private boolean sold;
 
-    public String getUserId() {
+	public PropertySaleDetail() {
+	}
+
+	public PropertySaleDetail(String username, String contactNumber, String email, BigDecimal salePrice,
+			LocalDate saleDate) {
+		this.username = username;
+		this.contactNumber = contactNumber;
+		this.email = email;
+		this.salePrice = salePrice;
+		this.saleDate = saleDate;
+	}
+
+	public String getUserId() {
 		return userId;
 	}
 
@@ -47,52 +51,52 @@ public class PropertySaleDetail {
 	}
 
 	public String getId() {
-        return id;
-    }
+		return id;
+	}
 
-    public void setId(String id) {
-        this.id = id;
-    }
+	public void setId(String id) {
+		this.id = id;
+	}
 
-    public String getUsername() {
-        return username;
-    }
+	public String getUsername() {
+		return username;
+	}
 
-    public void setUsername(String username) {
-        this.username = username;
-    }
+	public void setUsername(String username) {
+		this.username = username;
+	}
 
-    public String getContactNumber() {
-        return contactNumber;
-    }
+	public String getContactNumber() {
+		return contactNumber;
+	}
 
-    public void setContactNumber(String contactNumber) {
-        this.contactNumber = contactNumber;
-    }
+	public void setContactNumber(String contactNumber) {
+		this.contactNumber = contactNumber;
+	}
 
-    public String getEmail() {
-        return email;
-    }
+	public String getEmail() {
+		return email;
+	}
 
-    public void setEmail(String email) {
-        this.email = email;
-    }
+	public void setEmail(String email) {
+		this.email = email;
+	}
 
-    public BigDecimal getSalePrice() {
-        return salePrice;
-    }
+	public BigDecimal getSalePrice() {
+		return salePrice;
+	}
 
-    public void setSalePrice(BigDecimal salePrice) {
-        this.salePrice = salePrice;
-    }
+	public void setSalePrice(BigDecimal salePrice) {
+		this.salePrice = salePrice;
+	}
 
-    public LocalDate getSaleDate() {
-        return saleDate;
-    }
+	public LocalDate getSaleDate() {
+		return saleDate;
+	}
 
-    public void setSaleDate(LocalDate saleDate) {
-        this.saleDate = saleDate;
-    }
+	public void setSaleDate(LocalDate saleDate) {
+		this.saleDate = saleDate;
+	}
 
 	public Property getProperty() {
 		return property;
@@ -101,5 +105,13 @@ public class PropertySaleDetail {
 	public void setProperty(Property property) {
 		this.property = property;
 	}
-    
+
+	public boolean isSold() {
+		return sold;
+	}
+
+	public void setSold(boolean sold) {
+		this.sold = sold;
+	}
+
 }

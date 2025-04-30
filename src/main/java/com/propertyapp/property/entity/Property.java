@@ -1,7 +1,6 @@
 package com.propertyapp.property.entity;
 
 
-import java.util.HashSet;
 import java.util.Set;
 import java.util.List;
 
@@ -55,6 +54,17 @@ public class Property {
     
     @NotBlank(message = "User ID is required")
     private String userId;
+    
+    private boolean isSold;
+
+
+    public boolean isSold() {
+        return isSold;
+    }
+
+    public void setSold(boolean isSold) {
+        this.isSold = isSold;
+    }
     
     private Set<String> viewedByUsers;
 

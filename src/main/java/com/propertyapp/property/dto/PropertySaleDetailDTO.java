@@ -16,6 +16,7 @@ public class PropertySaleDetailDTO {
     private String userId;
     @JsonProperty("propertyName")
     private String propertyName;
+    private String propertyId;
     
 	public String getPropertyName() {
 		return propertyName;
@@ -64,6 +65,9 @@ public class PropertySaleDetailDTO {
 	}
 	public void setSaleDate(LocalDate saleDate) {
 		this.saleDate = saleDate;
+	}
+	public String getPropertyId() {
+		return propertyId;
 	}
 
     

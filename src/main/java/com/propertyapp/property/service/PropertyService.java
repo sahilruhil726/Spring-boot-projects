@@ -1,11 +1,12 @@
 package com.propertyapp.property.service;
 
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.propertyapp.property.dto.PropertyWithStatusDTO;
 import com.propertyapp.property.entity.AppUser;
 import com.propertyapp.property.entity.Property;
+import com.propertyapp.property.entity.PropertySaleDetail;
 import com.propertyapp.property.entity.PropertyUploadRequest;
 import com.propertyapp.property.entity.UserPropertyStatsResponse;
 import com.propertyapp.property.rep.AppUserRepository;
@@ -18,149 +19,184 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class PropertyService {
 
-    @Autowired
-    private PropertyRepository propertyRepository;
-    
-    @Autowired
-    private AppUserRepository appUserRepository;
-    
-    @Autowired
-    private PropertySaleDetailRepository saleRepository;
+	@Autowired
+	private PropertyRepository propertyRepository;
 
-    public List<Property> searchProperties(String city, String area, String sector) {
-        city = city != null ? city.trim() : null;
-        area = area != null ? area.trim() : null;
-        sector = sector != null ? sector.trim() : null;
+	@Autowired
+	private AppUserRepository appUserRepository;
 
-        if (sector != null && !sector.isEmpty()) {
-            return propertyRepository.findByCityAndAreaAndSector(city, area, sector);
-        } else if (area != null && !area.isEmpty()) {
-            return propertyRepository.findByCityAndArea(city, area);
-        } else {
-            return propertyRepository.findByCity(city);
-        }
-    }
+	@Autowired
+	private PropertySaleDetailRepository saleRepository;
 
-    public Property uploadProperty(PropertyUploadRequest request, String userId) {
-        if (request.getMediaUrls().length == 0) {
-            throw new IllegalArgumentException("At least one image or video is required.");
-        }
+	public List<Property> searchProperties(String city, String area, String sector) {
+		city = city != null ? city.trim() : null;
+		area = area != null ? area.trim() : null;
+		sector = sector != null ? sector.trim() : null;
 
-        Property property = new Property();
-        property.setPropertyName(request.getPropertyName());
-        property.setMediaUrls(request.getMediaUrls());
-        property.setPropertyType(request.getPropertyType());
-        property.setAmount(request.getAmount());
-        property.setDescription(request.getDescription());
-        property.setCity(request.getCity());
-        property.setArea(request.getArea());
-        property.setSector(request.getSector());
-        property.setAddress(request.getAddress());
-        property.setAgentName(request.getAgentName());
-        property.setAgentMobile(request.getAgentMobile());
-        property.setUserId(userId);
+		if (sector != null && !sector.isEmpty()) {
+			return propertyRepository.findByCityAndAreaAndSector(city, area, sector);
+		} else if (area != null && !area.isEmpty()) {
+			return propertyRepository.findByCityAndArea(city, area);
+		} else {
+			return propertyRepository.findByCity(city);
+		}
+	}
 
+	public Property uploadProperty(PropertyUploadRequest request, String userId) {
+		if (request.getMediaUrls().length == 0) {
+			throw new IllegalArgumentException("At least one image or video is required.");
+		}
 
-        return propertyRepository.save(property);
-    }
-    
-    public Property getPropertyById(String propertyId) {
-        return propertyRepository.findById(propertyId)
-                .orElseThrow(() -> new RuntimeException("Property not found with ID: " + propertyId));
-    }
-    public List<Property> getPropertiesByUserId(String userId) {
-        return propertyRepository.findByUserId(userId);
-    }
-    public boolean deletePropertyById(String propertyId) {
-        Optional<Property> propertyOpt = propertyRepository.findById(propertyId);
-        if (propertyOpt.isPresent()) {
-            propertyRepository.deleteById(propertyId);
-            return true;
-        }
-        return false;
-    }
+		Property property = new Property();
+		property.setPropertyName(request.getPropertyName());
+		property.setMediaUrls(request.getMediaUrls());
+		property.setPropertyType(request.getPropertyType());
+		property.setAmount(request.getAmount());
+		property.setDescription(request.getDescription());
+		property.setCity(request.getCity());
+		property.setArea(request.getArea());
+		property.setSector(request.getSector());
+		property.setAddress(request.getAddress());
+		property.setAgentName(request.getAgentName());
+		property.setAgentMobile(request.getAgentMobile());
+		property.setUserId(userId);
 
-    public Property updatePropertyByAdmin(String propertyId, PropertyUploadRequest request) {
-        Optional<Property> existingOpt = propertyRepository.findById(propertyId);
-        if (!existingOpt.isPresent()) {
-            throw new NoSuchElementException("Property not found with ID: " + propertyId);
-        }
+		return propertyRepository.save(property);
+	}
 
-        Property property = existingOpt.get();
-        property.setPropertyName(request.getPropertyName());
-        property.setMediaUrls(request.getMediaUrls());
-        property.setPropertyType(request.getPropertyType());
-        property.setAmount(request.getAmount());
-        property.setDescription(request.getDescription());
-        property.setCity(request.getCity());
-        property.setArea(request.getArea());
-        property.setSector(request.getSector());
-        property.setAddress(request.getAddress());
-        property.setAgentName(request.getAgentName());
-        property.setAgentMobile(request.getAgentMobile());
+	public Property getPropertyById(String propertyId) {
+		return propertyRepository.findById(propertyId)
+				.orElseThrow(() -> new RuntimeException("Property not found with ID: " + propertyId));
+	}
 
-        return propertyRepository.save(property); // Return updated property
-    }
-    public Property getPropertyByIdAndTrackView(String propertyId, String userId) {
-        Property property = propertyRepository.findById(propertyId)
-                .orElseThrow(() -> new RuntimeException("Property not found with id: " + propertyId));
+	public List<PropertyWithStatusDTO> getPropertiesByUserId(String userId) {
+		List<Property> properties = propertyRepository.findByUserId(userId);
 
-        if (property.getViewedByUsers() == null) {
-            property.setViewedByUsers(new HashSet<>());
-        }
+		return properties.stream().map(property -> {
+			String soldStatusMessage = property.getPropertySaleDetails().stream().anyMatch(
+					saleDetail -> saleDetail.isSold()) ? "This property is sold" : "This property is not sold yet";
 
-        // Only add if not already viewed
-        if (!property.getViewedByUsers().contains(userId)) {
-            property.getViewedByUsers().add(userId);
-            propertyRepository.save(property); // Save the update
-        }
+			return new PropertyWithStatusDTO(property.getId(), property.getPropertyName(), property.getPropertyType(),
+					property.getAmount(), property.getDescription(), property.getCity(), property.getArea(),
+					property.getSector(), property.getAddress(), property.getAgentName(), property.getAgentMobile(),
+					soldStatusMessage);
+		}).collect(Collectors.toList());
+	}
 
-        return property;
-    }
+	public boolean deletePropertyById(String propertyId) {
+		Optional<Property> propertyOpt = propertyRepository.findById(propertyId);
+		if (propertyOpt.isPresent()) {
+			propertyRepository.deleteById(propertyId);
+			return true;
+		}
+		return false;
+	}
 
-    
-    public List<UserPropertyStatsResponse> getAllAgentPropertyStats() {
-        List<AppUser> agents = appUserRepository.findByRoleIgnoreCase("AGENT");
+	public Property updatePropertyByAdmin(String propertyId, PropertyUploadRequest request) {
+		Optional<Property> existingOpt = propertyRepository.findById(propertyId);
+		if (!existingOpt.isPresent()) {
+			throw new NoSuchElementException("Property not found with ID: " + propertyId);
+		}
 
-        List<UserPropertyStatsResponse> statsList = new ArrayList<>();
+		Property property = existingOpt.get();
+		property.setPropertyName(request.getPropertyName());
+		property.setMediaUrls(request.getMediaUrls());
+		property.setPropertyType(request.getPropertyType());
+		property.setAmount(request.getAmount());
+		property.setDescription(request.getDescription());
+		property.setCity(request.getCity());
+		property.setArea(request.getArea());
+		property.setSector(request.getSector());
+		property.setAddress(request.getAddress());
+		property.setAgentName(request.getAgentName());
+		property.setAgentMobile(request.getAgentMobile());
 
-        for (AppUser agent : agents) {
-            String agentId = agent.getId();
+		return propertyRepository.save(property); // Return updated property
+	}
 
-            long propertyUploadCount = propertyRepository.countByUserId(agentId);
+	public Property getPropertyByIdAndTrackView(String propertyId, String userId) {
+		Property property = propertyRepository.findById(propertyId)
+				.orElseThrow(() -> new RuntimeException("Property not found with id: " + propertyId));
 
-            List<Property> properties = propertyRepository.findByUserId(agentId);
+		if (property.getViewedByUsers() == null) {
+			property.setViewedByUsers(new HashSet<>());
+		}
 
-            Set<String> totalViewers = new HashSet<>();
-            for (Property property : properties) {
-                if (property.getViewedByUsers() != null) {
-                    totalViewers.addAll(property.getViewedByUsers());
-                }
-            }
+		// Only add if not already viewed
+		if (!property.getViewedByUsers().contains(userId)) {
+			property.getViewedByUsers().add(userId);
+			propertyRepository.save(property); // Save the update
+		}
 
-            long totalViewsCount = totalViewers.size();
+		return property;
+	}
 
-            long finalizedSalesCount = saleRepository.countByUserId(agentId);
+	public List<UserPropertyStatsResponse> getAllAgentPropertyStats() {
+		List<AppUser> agents = appUserRepository.findByRoleIgnoreCase("AGENT");
 
-            UserPropertyStatsResponse response = new UserPropertyStatsResponse(
-                    agent.getUsername(),
-                    propertyUploadCount,
-                    totalViewsCount,
-                    finalizedSalesCount
-            );
+		List<UserPropertyStatsResponse> statsList = new ArrayList<>();
 
-            statsList.add(response);
-        }
+		for (AppUser agent : agents) {
+			String agentId = agent.getId();
 
-        return statsList;
-    }
+			long propertyUploadCount = propertyRepository.countByUserId(agentId);
 
+			List<Property> properties = propertyRepository.findByUserId(agentId);
 
+			Set<String> totalViewers = new HashSet<>();
+			for (Property property : properties) {
+				if (property.getViewedByUsers() != null) {
+					totalViewers.addAll(property.getViewedByUsers());
+				}
+			}
 
+			long totalViewsCount = totalViewers.size();
 
+			long finalizedSalesCount = saleRepository.countByUserId(agentId);
 
+			UserPropertyStatsResponse response = new UserPropertyStatsResponse(agent.getUsername(), propertyUploadCount,
+					totalViewsCount, finalizedSalesCount);
+
+			statsList.add(response);
+		}
+
+		return statsList;
+	}
+
+	public boolean finalizeSale(String propertyId, String currentUserId) {
+
+		Optional<Property> optionalProperty = propertyRepository.findById(propertyId);
+
+		if (!optionalProperty.isPresent()) {
+			System.out.println("Property not found with id: " + propertyId);
+			return false;
+		}
+
+		Property property = optionalProperty.get();
+
+		if (!isAuthorizedToFinalizeSale(property, currentUserId)) {
+			return false;
+		}
+
+		property.setSold(true);
+		propertyRepository.save(property);
+		return true;
+	}
+
+	private boolean isAuthorizedToFinalizeSale(Property property, String currentUserId) {
+		if (property.getUserId().equals(currentUserId)) {
+			return true;
+		}
+
+		return isAdmin(currentUserId);
+	}
+
+	private boolean isAdmin(String userId) {
+		return appUserRepository.findById(userId).map(user -> user.getRole().contains("ADMIN")).orElse(false);
+	}
 }

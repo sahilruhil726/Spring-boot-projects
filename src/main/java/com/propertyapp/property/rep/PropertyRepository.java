@@ -1,6 +1,9 @@
 package com.propertyapp.property.rep;
 
+import org.bson.types.ObjectId;
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
+
 import com.propertyapp.property.entity.Property;
 
 import java.util.List;
@@ -21,8 +24,11 @@ public interface PropertyRepository extends MongoRepository<Property, String> {
     
     long countByUserId(String userId);
 
+    @Query("{ '_id': ?0 }")
+    Optional<Property> findByCustomId(ObjectId id);
 
     Optional<Property> findByPropertyName(String propertyName);
+    
 
 }
 

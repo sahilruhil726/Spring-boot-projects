@@ -1,6 +1,8 @@
 package com.propertyapp.property.controller;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -33,22 +35,21 @@ public class AppUserController {
 	@GetMapping("/{id}")
 	@PreAuthorize("hasAnyRole('USER', 'AGENT', 'ADMIN')")
 	public ResponseEntity<?> getUser(@PathVariable String id, Authentication authentication) {
-	    try {
-	        org.springframework.security.core.userdetails.User userPrincipal =
-	                (org.springframework.security.core.userdetails.User) authentication.getPrincipal();
+		try {
+			org.springframework.security.core.userdetails.User userPrincipal = (org.springframework.security.core.userdetails.User) authentication
+					.getPrincipal();
 
-	        AppUser currentUser = appUserRepository.findByUsername(userPrincipal.getUsername())
-	                .orElseThrow(() -> new CustomAppException("Authenticated user not found", HttpStatus.UNAUTHORIZED));
+			AppUser currentUser = appUserRepository.findByUsername(userPrincipal.getUsername())
+					.orElseThrow(() -> new CustomAppException("Authenticated user not found", HttpStatus.UNAUTHORIZED));
 
-	        return ResponseEntity.ok(appUserService.getUserById(id, currentUser.getId(), currentUser.getRole()));
+			return ResponseEntity.ok(appUserService.getUserById(id, currentUser.getId(), currentUser.getRole()));
 
-	    } catch (CustomAppException e) {
-	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Something went wrong: " + e.getMessage());
-	    } catch (Exception e) {
-	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Internal server error occurred.");
-	    }
+		} catch (CustomAppException e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Something went wrong: " + e.getMessage());
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Internal server error occurred.");
+		}
 	}
-
 
 	@GetMapping("/")
 	@PreAuthorize("hasRole('ADMIN')")
@@ -104,21 +105,44 @@ public class AppUserController {
 	@DeleteMapping("/{id}")
 	@PreAuthorize("hasAnyRole('USER', 'AGENT', 'ADMIN')")
 	public ResponseEntity<?> deleteUser(@PathVariable String id, Authentication authentication) {
-		try {
-			org.springframework.security.core.userdetails.User userPrincipal = (org.springframework.security.core.userdetails.User) authentication
-					.getPrincipal();
+	    try {
+	        org.springframework.security.core.userdetails.User userPrincipal =
+	                (org.springframework.security.core.userdetails.User) authentication.getPrincipal();
 
-			AppUser currentUser = appUserRepository.findByUsername(userPrincipal.getUsername())
-					.orElseThrow(() -> new CustomAppException("Authenticated user not found", HttpStatus.UNAUTHORIZED));
+	        AppUser currentUser = appUserRepository.findByUsername(userPrincipal.getUsername())
+	                .orElseThrow(() -> new CustomAppException("Authenticated user not found", HttpStatus.UNAUTHORIZED));
 
-			appUserService.deleteUser(id, currentUser.getId(), currentUser.getRole());
+	        AppUser userToDelete = appUserRepository.findById(id)
+	                .orElseThrow(() -> new CustomAppException("Target user not found", HttpStatus.NOT_FOUND));
 
-			return ResponseEntity.ok("User deleted successfully.");
-		} catch (CustomAppException e) {
-			return ResponseEntity.status(e.getStatus()).body(e.getMessage());
-		} catch (Exception e) {
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Internal server error occurred.");
-		}
+	        if (currentUser.getRole().contains("ADMIN") && currentUser.getId().equals(id)) {
+	            Map<String, String> response = new HashMap<>();
+	            response.put("error", "Admins are not allowed to delete their own account.");
+	            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+	        }
+
+	        if (userToDelete.getRole().contains("ADMIN")) {
+	            Map<String, String> response = new HashMap<>();
+	            response.put("error", "You are not allowed to delete an admin account.");
+	            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+	        }
+
+	        appUserService.deleteUser(id, currentUser.getId(), currentUser.getRole());
+
+	        Map<String, String> successResponse = new HashMap<>();
+	        successResponse.put("message", "User deleted successfully.");
+	        return ResponseEntity.ok(successResponse);
+
+	    } catch (CustomAppException e) {
+	        Map<String, String> errorResponse = new HashMap<>();
+	        errorResponse.put("error", e.getMessage());
+	        return ResponseEntity.status(e.getStatus()).body(errorResponse);
+	    } catch (Exception e) {
+	        Map<String, String> errorResponse = new HashMap<>();
+	        errorResponse.put("error", "Internal server error occurred.");
+	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
+	    }
 	}
+
 
 }
