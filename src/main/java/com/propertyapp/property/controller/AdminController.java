@@ -2,8 +2,10 @@ package com.propertyapp.property.controller;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.propertyapp.property.dto.AgentPropertyStatsDTO;
 import com.propertyapp.property.dto.AppUserResponseDTO;
 import com.propertyapp.property.dto.AppUserUpdateDTO;
 import com.propertyapp.property.dto.ReferralStatsResponse;
@@ -25,6 +28,7 @@ import com.propertyapp.property.entity.AppUser;
 import com.propertyapp.property.entity.Property;
 import com.propertyapp.property.entity.PropertyUploadRequest;
 import com.propertyapp.property.entity.UserPropertyStatsResponse;
+import com.propertyapp.property.exception.CustomAppException;
 import com.propertyapp.property.rep.AppUserRepository;
 import com.propertyapp.property.rep.PropertyRepository;
 import com.propertyapp.property.response.ApiResponse;
@@ -272,6 +276,31 @@ public class AdminController {
                 )
         );
     }
+    @GetMapping("/admin/user-stats/{userId}")
+    @Operation(
+        summary = "Get user property stats (Admin Access)",
+        description = "Allows admin to view any user's property upload count, view count, and finalized sales"
+    )
+    public ResponseEntity<ApiResponse<UserPropertyStatsResponse>> getUserStatsForAdmin(
+            @PathVariable String userId,
+            @RequestHeader("requesterRole") String requesterRole) {
+
+        if (!"ADMIN".equalsIgnoreCase(requesterRole)) {
+            throw new CustomAppException("Access denied. Only admin can access this endpoint.", HttpStatus.FORBIDDEN);
+        }
+
+        UserPropertyStatsResponse response = propertyService.getUserPropertyStats(userId);
+
+        return ResponseEntity.ok(new ApiResponse<>(
+                HttpStatus.OK.value(),
+                "User stats fetched successfully",
+                LocalDateTime.now(),
+                null,
+                response
+        ));
+    }
+
+
 
     
     @GetMapping("/agent-stats")
@@ -300,6 +329,18 @@ public class AdminController {
                 stats
             )
         );
+    }
+    @GetMapping("/agent-property-stats/{agentId}")
+    @Operation(summary = "Get property details and view counts for a specific agent")
+    public ResponseEntity<ApiResponse<AgentPropertyStatsDTO>> getAgentPropertyStats(@PathVariable String agentId) {
+        AgentPropertyStatsDTO stats = propertyService.getAgentPropertyStats(agentId);
+        return ResponseEntity.ok(new ApiResponse<>(
+            HttpStatus.OK.value(),
+            "Agent property stats fetched successfully",
+            LocalDateTime.now(),
+            null,
+            stats
+        ));
     }
 
 
