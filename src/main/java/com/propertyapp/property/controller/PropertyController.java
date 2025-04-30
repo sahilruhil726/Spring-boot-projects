@@ -18,6 +18,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import javax.validation.Valid;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -81,18 +82,25 @@ public class PropertyController {
 
 	@PutMapping("/salefinalize/{propertyId}")
 	@Operation(summary = "Finalize sale of property", description = "Marks the property as sold by the agent or admin who uploaded it")
-	public ResponseEntity<String> finalizeSale(@PathVariable String propertyId,
-			@RequestBody Map<String, String> request) {
-		String currentUserId = request.get("userId");
+	public ResponseEntity<Map<String, Object>> finalizeSale(
+	        @PathVariable String propertyId,
+	        @RequestBody Map<String, String> request) {
 
-		boolean isSaleFinalized = propertyService.finalizeSale(propertyId, currentUserId);
+	    String currentUserId = request.get("userId");
+	    boolean isSaleFinalized = propertyService.finalizeSale(propertyId, currentUserId);
 
-		if (isSaleFinalized) {
-			return ResponseEntity.ok("Property sale finalized successfully.");
-		} else {
-			return ResponseEntity.status(403)
-					.body("Unauthorized: Only the agent who uploaded the property or an admin can finalize the sale.");
-		}
+	    Map<String, Object> response = new HashMap<>();
+	    
+	    if (isSaleFinalized) {
+	        response.put("status", "success");
+	        response.put("message", "Property sale finalized successfully.");
+	        return ResponseEntity.ok(response);
+	    } else {
+	        response.put("status", "error");
+	        response.put("message", "Unauthorized: Only the agent who uploaded the property or an admin can finalize the sale.");
+	        return ResponseEntity.status(403).body(response);
+	    }
 	}
+
 
 }
