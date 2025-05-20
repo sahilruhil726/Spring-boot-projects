@@ -16,5 +16,12 @@ public interface AppUserRepository extends MongoRepository<AppUser, String> {
 	List<AppUser> findByRoleIgnoreCase(String role);
 
 	List<AppUser> findByApprovedFalse();
+	
+	 Optional<AppUser> findByReferralCode(String referralCode);
+	    boolean existsByReferralCode(String referralCode);
+	    
+	    @Query(value = "{'referredBy.$id': ?0}", fields = "{'name': 1, 'email': 1}")
+	    List<AppUser> findReferralsByUserId(String userId);
+
 
 }

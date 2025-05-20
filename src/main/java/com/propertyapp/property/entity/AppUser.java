@@ -1,9 +1,12 @@
 package com.propertyapp.property.entity;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.ReadOnlyProperty;
 import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Document(collection = "appusers")
@@ -23,32 +26,59 @@ public class AppUser {
 	private String approvedByAdminId;
 	private String createdByAdminId;
 	
-	private String referralLink;
-	private String referredBy;
+	@Indexed(unique = true)
+    private String referralCode; // Format: Raj100XXXXX
+    
+    @DBRef
+    private AppUser referredBy; // Who referred this user
+    
+    @ReadOnlyProperty
+    @DBRef(lazy = true)
+    private List<AppUser> referrals; // Users referred by this user
+
 	private double totalEarnings;
-	 private String email;
+	
+    private String email;
 	    
-	    private String mobilenumber;
+	private String mobilenumber;
 	    
-	    private String serviceType;
-	    // Getters and Setters
-	    public String getServiceType() {
+	private String serviceType;
+	
+	public String getReferralCode() {
+		return referralCode;
+	}
+	public void setReferralCode(String referralCode) {
+		this.referralCode = referralCode;
+	}
+	
+	
+	public AppUser getReferredBy() {
+		return referredBy;
+	}
+	public void setReferredBy(AppUser referredBy) {
+		this.referredBy = referredBy;
+	}
+	public List<AppUser> getReferrals() {
+		return referrals;
+	}
+	public void setReferrals(List<AppUser> referrals) {
+		this.referrals = referrals;
+	}
+	    
+	// Changed the type of discountCredit to BigDecimal
+		private BigDecimal discountCredit = BigDecimal.ZERO;
+
+		public BigDecimal getDiscountCredit() {
+			return discountCredit;
+		}
+		public void setDiscountCredit(BigDecimal discountCredit) {
+			this.discountCredit = discountCredit;
+		}
+		public String getServiceType() {
 			return serviceType;
 		}
 		public void setServiceType(String serviceType) {
 			this.serviceType = serviceType;
-		}
-		public String getReferralLink() {
-			return referralLink;
-		}
-		public void setReferralLink(String referralLink) {
-			this.referralLink = referralLink;
-		}
-		public String getReferredBy() {
-			return referredBy;
-		}
-		public void setReferredBy(String referredBy) {
-			this.referredBy = referredBy;
 		}
 		public double getTotalEarnings() {
 			return totalEarnings;

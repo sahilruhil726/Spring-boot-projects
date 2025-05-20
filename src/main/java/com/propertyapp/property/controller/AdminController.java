@@ -34,7 +34,6 @@ import com.propertyapp.property.rep.PropertyRepository;
 import com.propertyapp.property.response.ApiResponse;
 import com.propertyapp.property.service.AppUserService;
 import com.propertyapp.property.service.PropertyService;
-import com.propertyapp.property.service.ReferralService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import javax.validation.Valid;
@@ -52,8 +51,6 @@ public class AdminController {
     @Autowired
     private PropertyService propertyService;
     
-    @Autowired
-    private ReferralService referralService;
     
     @Autowired
     private AppUserService appUserService;
@@ -317,19 +314,7 @@ public class AdminController {
         ));
     }
 
-    @GetMapping("/stats/{userId}")
-    public ResponseEntity<ApiResponse<ReferralStatsResponse>> getReferralStats(@PathVariable String userId) {
-        ReferralStatsResponse stats = referralService.getReferralStats(userId);
-        return ResponseEntity.ok(
-            new ApiResponse<>(
-                HttpStatus.OK.value(),
-                "Referral stats fetched successfully",
-                LocalDateTime.now(),
-                null,
-                stats
-            )
-        );
-    }
+  
     @GetMapping("/agent-property-stats/{agentId}")
     @Operation(summary = "Get property details and view counts for a specific agent")
     public ResponseEntity<ApiResponse<AgentPropertyStatsDTO>> getAgentPropertyStats(@PathVariable String agentId) {

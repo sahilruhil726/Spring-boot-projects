@@ -18,9 +18,7 @@ public class AppUserMapper {
 		dto.setServiceType(user.getServiceType());
 		dto.setApprovedByAdminId(user.getApprovedByAdminId());
 		dto.setCreatedByAdminId(user.getCreatedByAdminId());
-		dto.setReferralLink(user.getReferralLink());
 		dto.setEmail(user.getEmail());
-		dto.setReferredBy(user.getReferredBy());
 		dto.setTotalEarnings(user.getTotalEarnings());
 		return dto;
 	}

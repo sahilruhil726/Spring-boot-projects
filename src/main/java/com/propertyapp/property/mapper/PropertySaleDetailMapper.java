@@ -4,7 +4,6 @@ import com.propertyapp.property.dto.PropertySaleDetailDTO;
 import com.propertyapp.property.entity.PropertySaleDetail;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.mapstruct.factory.Mappers;
 
 import java.util.List;
 
@@ -33,3 +32,58 @@ public interface PropertySaleDetailMapper {
     
     
 }
+//import com.propertyapp.property.dto.PropertySaleDetailDTO;
+//import com.propertyapp.property.entity.PropertySaleDetail;
+//import org.mapstruct.Mapper;
+//import org.mapstruct.Mapping;
+//import org.mapstruct.Mappings;
+//
+//import java.util.List;
+//
+//@Mapper(componentModel = "spring")
+//public interface PropertySaleDetailMapper {
+//
+//    @Mappings({
+//        @Mapping(source = "userId", target = "userId"),
+//        @Mapping(source = "buyerId", target = "buyerId"),
+//        @Mapping(source = "referralApplied", target = "referralApplied"),
+//        @Mapping(source = "referralDiscountAmount", target = "referralDiscountAmount"),
+//        @Mapping(source = "finalPriceAfterDiscount", target = "finalPriceAfterDiscount"),
+//        @Mapping(target = "propertyName", expression = "java(getPropertyName(entity))"),
+//        @Mapping(target = "propertyId", expression = "java(getPropertyId(entity))"), // ✅ Add this
+//        @Mapping(target = "referredById", expression = "java(getReferredById(entity))") // ✅ Add this
+//    })
+//    PropertySaleDetailDTO toDTO(PropertySaleDetail entity);
+//
+//    @Mappings({
+//        @Mapping(target = "property", ignore = true), // Will be set manually in service
+//        @Mapping(source = "userId", target = "userId"),
+//        @Mapping(source = "buyerId", target = "buyerId"),
+//        @Mapping(source = "referralApplied", target = "referralApplied"),
+//        @Mapping(source = "referralDiscountAmount", target = "referralDiscountAmount"),
+//        @Mapping(source = "finalPriceAfterDiscount", target = "finalPriceAfterDiscount"),
+//        @Mapping(target = "referredBy", ignore = true) // Will be handled in service if needed
+//    })
+//    PropertySaleDetail toEntity(PropertySaleDetailDTO dto);
+//
+//    default String getPropertyName(PropertySaleDetail entity) {
+//        return (entity != null && entity.getProperty() != null)
+//                ? entity.getProperty().getPropertyName()
+//                : null;
+//    }
+//
+//    default String getPropertyId(PropertySaleDetail entity) {
+//        return (entity != null && entity.getProperty() != null)
+//                ? entity.getProperty().getId()
+//                : null;
+//    }
+//
+//    default String getReferredById(PropertySaleDetail entity) {
+//        return (entity != null && entity.getReferredBy() != null)
+//                ? entity.getReferredBy().getId()
+//                : null;
+//    }
+//
+//    List<PropertySaleDetailDTO> toDTOList(List<PropertySaleDetail> entityList);
+//    List<PropertySaleDetail> toEntityList(List<PropertySaleDetailDTO> dtoList);
+//}

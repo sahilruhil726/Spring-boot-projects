@@ -35,9 +35,10 @@ public class AuthController {
 
 	@Autowired
 	CustomUserDetailsService customUserDetailsService;
-
+	
 	@Autowired
-	ReferralService referralService;
+	private ReferralService referralService;
+
 
 	@Autowired
 	private PasswordEncoder passwordEncoder;
@@ -50,68 +51,142 @@ public class AuthController {
 	@Autowired
 	private JwtUtil jwtUtil;
 
+//	@PostMapping("/register")
+//	public ResponseEntity<ApiResponse<Object>> registerUser(@RequestBody RegisterRequestDTO dto) {
+//
+//		if (dto.getUsername() == null || dto.getPassword() == null || dto.getRole() == null) {
+//			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<>(HttpStatus.BAD_REQUEST.value(),
+//					"Username, password, and role are required.", LocalDateTime.now(), "Validation Error", null));
+//		}
+//
+//		if ("ADMIN".equalsIgnoreCase(dto.getRole())) {
+//			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse<>(HttpStatus.FORBIDDEN.value(),
+//					"Admin registration is not allowed via public API.", LocalDateTime.now(), "Forbidden", null));
+//		}
+//
+//		if (appUserRepository.findByUsername(dto.getUsername()).isPresent()) {
+//			return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiResponse<>(HttpStatus.CONFLICT.value(),
+//					"Username already exists.", LocalDateTime.now(), "Conflict", null));
+//		}
+//
+//		// Create user
+//		AppUser newUser = new AppUser();
+//		newUser.setUsername(dto.getUsername());
+//		newUser.setPassword(passwordEncoder.encode(dto.getPassword()));
+//		newUser.setRole(dto.getRole().toUpperCase());
+//		 if (dto.getReferralCode() != null) {
+//		        referralService.processReferral(dto.getReferralCode(), newUser);
+//		    }
+//
+//		if ("AGENT".equalsIgnoreCase(dto.getRole())) {
+//			newUser.setApproved(false); // Agent requires approval
+//
+//			// Notify all admins
+//			List<AppUser> adminList = appUserRepository.findByRoleIgnoreCase("ADMIN");
+//
+//			if (!adminList.isEmpty()) {
+//				String subject = "New Agent Registration Awaiting Approval";
+//				String body = String.format(
+//						"A new agent '%s' has registered and is awaiting your approval.\n\nPlease log in to the admin dashboard to approve or reject the account.",
+//						newUser.getUsername());
+//
+//				for (AppUser admin : adminList) {
+//					emailService.sendEmail(admin.getUsername(), subject, body);
+//				}
+//			}
+//
+//		} else {
+//			newUser.setApproved(true); // Regular users are approved by default
+//		}
+//
+//		appUserRepository.save(newUser);
+//
+//		if (!newUser.isApproved()) {
+//			return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(),
+//					"Registered successfully as AGENT. Awaiting admin approval.", LocalDateTime.now(), null, null));
+//		}
+//
+//		String token = jwtUtil.generateToken(newUser.getUsername());
+//
+//		Map<String, Object> responseData = new HashMap<>();
+//		responseData.put("userId", newUser.getId());
+//		responseData.put("username", newUser.getUsername());
+//		responseData.put("role", newUser.getRole());
+//		responseData.put("token", token);
+//
+//		return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "User registered successfully.",
+//				LocalDateTime.now(), null, responseData));
+//	}
 	@PostMapping("/register")
 	public ResponseEntity<ApiResponse<Object>> registerUser(@RequestBody RegisterRequestDTO dto) {
 
-		if (dto.getUsername() == null || dto.getPassword() == null || dto.getRole() == null) {
-			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<>(HttpStatus.BAD_REQUEST.value(),
-					"Username, password, and role are required.", LocalDateTime.now(), "Validation Error", null));
-		}
+	    if (dto.getUsername() == null || dto.getPassword() == null || dto.getRole() == null) {
+	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ApiResponse<>(HttpStatus.BAD_REQUEST.value(),
+	                "Username, password, and role are required.", LocalDateTime.now(), "Validation Error", null));
+	    }
 
-		if ("ADMIN".equalsIgnoreCase(dto.getRole())) {
-			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse<>(HttpStatus.FORBIDDEN.value(),
-					"Admin registration is not allowed via public API.", LocalDateTime.now(), "Forbidden", null));
-		}
+	    if ("ADMIN".equalsIgnoreCase(dto.getRole())) {
+	        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse<>(HttpStatus.FORBIDDEN.value(),
+	                "Admin registration is not allowed via public API.", LocalDateTime.now(), "Forbidden", null));
+	    }
 
-		if (appUserRepository.findByUsername(dto.getUsername()).isPresent()) {
-			return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiResponse<>(HttpStatus.CONFLICT.value(),
-					"Username already exists.", LocalDateTime.now(), "Conflict", null));
-		}
+	    if (appUserRepository.findByUsername(dto.getUsername()).isPresent()) {
+	        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiResponse<>(HttpStatus.CONFLICT.value(),
+	                "Username already exists.", LocalDateTime.now(), "Conflict", null));
+	    }
 
-		// Create user
-		AppUser newUser = new AppUser();
-		newUser.setUsername(dto.getUsername());
-		newUser.setPassword(passwordEncoder.encode(dto.getPassword()));
-		newUser.setRole(dto.getRole().toUpperCase());
+	    // Step 1: Create user (without referral)
+	    AppUser newUser = new AppUser();
+	    newUser.setUsername(dto.getUsername());
+	    newUser.setPassword(passwordEncoder.encode(dto.getPassword()));
+	    newUser.setRole(dto.getRole().toUpperCase());
 
-		if ("AGENT".equalsIgnoreCase(dto.getRole())) {
-			newUser.setApproved(false); // Agent requires approval
+	    if ("AGENT".equalsIgnoreCase(dto.getRole())) {
+	        newUser.setApproved(false); // Agent requires approval
+	    } else {
+	        newUser.setApproved(true); // Regular users are approved
+	    }
 
-			// Notify all admins
-			List<AppUser> adminList = appUserRepository.findByRoleIgnoreCase("ADMIN");
+	    // Save initially to get Mongo-generated ID
+	    newUser = appUserRepository.save(newUser);
 
-			if (!adminList.isEmpty()) {
-				String subject = "New Agent Registration Awaiting Approval";
-				String body = String.format(
-						"A new agent '%s' has registered and is awaiting your approval.\n\nPlease log in to the admin dashboard to approve or reject the account.",
-						newUser.getUsername());
+	    // Step 2: Process referral if code is provided
+	    if (dto.getReferralCode() != null) {
+	        referralService.processReferral(dto.getReferralCode(), newUser);
+	        // Save again to update referredBy field
+	        newUser = appUserRepository.save(newUser);
+	    }
 
-				for (AppUser admin : adminList) {
-					emailService.sendEmail(admin.getUsername(), subject, body);
-				}
-			}
+	    // Step 3: Notify Admin if agent
+	    if (!newUser.isApproved()) {
+	        List<AppUser> adminList = appUserRepository.findByRoleIgnoreCase("ADMIN");
 
-		} else {
-			newUser.setApproved(true); // Regular users are approved by default
-		}
+	        if (!adminList.isEmpty()) {
+	            String subject = "New Agent Registration Awaiting Approval";
+	            String body = String.format(
+	                    "A new agent '%s' has registered and is awaiting your approval.\n\nPlease log in to the admin dashboard to approve or reject the account.",
+	                    newUser.getUsername());
 
-		appUserRepository.save(newUser);
+	            for (AppUser admin : adminList) {
+	                emailService.sendEmail(admin.getUsername(), subject, body);
+	            }
+	        }
 
-		if (!newUser.isApproved()) {
-			return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(),
-					"Registered successfully as AGENT. Awaiting admin approval.", LocalDateTime.now(), null, null));
-		}
+	        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(),
+	                "Registered successfully as AGENT. Awaiting admin approval.", LocalDateTime.now(), null, null));
+	    }
 
-		String token = jwtUtil.generateToken(newUser.getUsername());
+	    // Generate JWT and return response
+	    String token = jwtUtil.generateToken(newUser.getUsername());
 
-		Map<String, Object> responseData = new HashMap<>();
-		responseData.put("userId", newUser.getId());
-		responseData.put("username", newUser.getUsername());
-		responseData.put("role", newUser.getRole());
-		responseData.put("token", token);
+	    Map<String, Object> responseData = new HashMap<>();
+	    responseData.put("userId", newUser.getId());
+	    responseData.put("username", newUser.getUsername());
+	    responseData.put("role", newUser.getRole());
+	    responseData.put("token", token);
 
-		return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "User registered successfully.",
-				LocalDateTime.now(), null, responseData));
+	    return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "User registered successfully.",
+	            LocalDateTime.now(), null, responseData));
 	}
 
 	@PostMapping("/login")

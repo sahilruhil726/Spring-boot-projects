@@ -3,6 +3,13 @@ public class RegisterRequestDTO {
     private String username;
     private String password;
     private String role; // USER or AGENT only
+    private String referralCode;
+	public String getReferralCode() {
+		return referralCode;
+	}
+	public void setReferralCode(String referralCode) {
+		this.referralCode = referralCode;
+	}
 	public String getUsername() {
 		return username;
 	}

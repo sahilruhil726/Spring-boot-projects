@@ -1,61 +1,47 @@
 package com.propertyapp.property.controller;
 
-import com.propertyapp.property.entity.Referral;
-import com.propertyapp.property.rep.AppUserRepository;
-import com.propertyapp.property.service.ReferralService;
+import java.util.Collections;
+import java.util.Map;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import com.propertyapp.property.entity.AppUser;
+import com.propertyapp.property.service.ReferralService;
+
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 
 @RestController
 @RequestMapping("/api/referrals")
 public class ReferralController {
-
     @Autowired
     private ReferralService referralService;
     
-    @Autowired
-    private AppUserRepository appUserRepository;
-
-    /**
-     * Endpoint to create a referral link.
-     *
-     * @param referrerId ID of the user/agent creating the referral link.
-     * @return Response with the generated referral link.
-     */
-    @PostMapping("/create")
-    public ResponseEntity<?> createReferral(@RequestParam String referrerId) {
-        // Check if the user with the referrerId exists in the database by username
-        if (!appUserRepository.findByUsername(referrerId).isPresent()) {
-            return ResponseEntity.badRequest().body("Invalid referrer ID.");
-        }
-        String referralLink = referralService.generateReferralLink(referrerId);
-        Referral referral = referralService.createReferral(referrerId, referralLink, 0.0);
-
-        // Return the referral object with the generated link
-        return ResponseEntity.ok(referral);
+    @GetMapping("/generate/{userId}")
+    public ResponseEntity<Map<String, String>> generateReferralLink(
+            @PathVariable String userId) {
+        String referralLink = referralService.createReferralLink(userId);
+        return ResponseEntity.ok(Collections.singletonMap("referralLink", referralLink));
     }
-
-    /**
-     * Endpoint to fetch all referrals by referrer ID.
-     *
-     * @param referrerId ID of the user/agent whose referrals are being fetched.
-     * @return List of referrals for the given referrer.
-     */
-    @GetMapping("/{referrerId}")
-    public ResponseEntity<List<Referral>> getReferralsByReferrer(@PathVariable String referrerId) {
-        List<Referral> referrals = referralService.getReferralsByReferrer(referrerId);
-        return ResponseEntity.ok(referrals);
+    
+    @GetMapping("/validate")
+    public ResponseEntity<Map<String, Boolean>> validateReferralCode(
+            @RequestParam String code) {
+        boolean isValid = referralService.validateReferralLink(code);
+        return ResponseEntity.ok(Collections.singletonMap("isValid", isValid));
     }
-
-    @GetMapping("/commissions/{referrerId}")
-    public ResponseEntity<?> getTotalCommission(@PathVariable String referrerId) {
-        double totalCommission = referralService.getTotalCommission(referrerId);
-        return ResponseEntity.ok(
-                String.format("Total commission for referrer %s: %.2f", referrerId, totalCommission)
-        );
+    
+    @PostMapping("/apply")
+    public ResponseEntity<Map<String, String>> applyReferral(
+            @RequestParam String referralCode,
+            @RequestBody AppUser newUser) {
+        referralService.processReferral(referralCode, newUser);
+        return ResponseEntity.ok(Collections.singletonMap("message", "Referral applied successfully"));
     }
 }
-
