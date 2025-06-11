@@ -17,4 +17,7 @@ public interface AppUserRepository extends MongoRepository<AppUser, String> {
 
 	List<AppUser> findByApprovedFalse();
 
+	
+	List<AppUser> findByRole(String role);
+
 }

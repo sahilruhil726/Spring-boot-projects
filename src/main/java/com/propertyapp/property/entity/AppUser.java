@@ -22,52 +22,83 @@ public class AppUser {
 
 	private String approvedByAdminId;
 	private String createdByAdminId;
-	
+
 	private String referralLink;
 	private String referredBy;
 	private double totalEarnings;
-	 private String email;
-	    
-	    private String mobilenumber;
-	    
-	    private String serviceType;
-	    // Getters and Setters
-	    public String getServiceType() {
-			return serviceType;
-		}
-		public void setServiceType(String serviceType) {
-			this.serviceType = serviceType;
-		}
-		public String getReferralLink() {
-			return referralLink;
-		}
-		public void setReferralLink(String referralLink) {
-			this.referralLink = referralLink;
-		}
-		public String getReferredBy() {
-			return referredBy;
-		}
-		public void setReferredBy(String referredBy) {
-			this.referredBy = referredBy;
-		}
-		public double getTotalEarnings() {
-			return totalEarnings;
-		}
-		public void setTotalEarnings(double totalEarnings) {
-			this.totalEarnings = totalEarnings;
-		}
-		public String getEmail() {
-			return email;
-		}
-		public void setEmail(String email) {
-			this.email = email;
-		}
-		public String getMobilenumber() {
-			return mobilenumber;
-		}
-		public void setMobilenumber(String mobilenumber) {
-			this.mobilenumber = mobilenumber;
-		}
+	private String email;
+
+	private String mobilenumber;
+
+	private String serviceType;
+	private byte[] profileImage;
+
+	private String profileImageContentType;
+
+	public byte[] getProfileImage() {
+		return profileImage;
+	}
+
+	public void setProfileImage(byte[] profileImage) {
+		this.profileImage = profileImage;
+	}
+
+	public String getProfileImageContentType() {
+		return profileImageContentType;
+	}
+
+	public void setProfileImageContentType(String profileImageContentType) {
+		this.profileImageContentType = profileImageContentType;
+	}
+
+	// Getters and Setters
+	public String getServiceType() {
+		return serviceType;
+	}
+
+	public void setServiceType(String serviceType) {
+		this.serviceType = serviceType;
+	}
+
+	public String getReferralLink() {
+		return referralLink;
+	}
+
+	public void setReferralLink(String referralLink) {
+		this.referralLink = referralLink;
+	}
+
+	public String getReferredBy() {
+		return referredBy;
+	}
+
+	public void setReferredBy(String referredBy) {
+		this.referredBy = referredBy;
+	}
+
+	public double getTotalEarnings() {
+		return totalEarnings;
+	}
+
+	public void setTotalEarnings(double totalEarnings) {
+		this.totalEarnings = totalEarnings;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+
+	public String getMobilenumber() {
+		return mobilenumber;
+	}
+
+	public void setMobilenumber(String mobilenumber) {
+		this.mobilenumber = mobilenumber;
+	}
 
 	public List<String> getPropertySaleDetails() {
 		return propertySaleDetails;
@@ -132,6 +163,5 @@ public class AppUser {
 	public void setCreatedByAdminId(String createdByAdminId) {
 		this.createdByAdminId = createdByAdminId;
 	}
-	
 
 }

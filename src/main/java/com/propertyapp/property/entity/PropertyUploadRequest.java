@@ -4,6 +4,8 @@ import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
 
+import com.propertyapp.property.ennum.PropertyOption;
+
 public class PropertyUploadRequest {
 
     @NotBlank(message = "Property name is required")
@@ -38,10 +40,19 @@ public class PropertyUploadRequest {
 
     @NotBlank(message = "Agent mobile number is required")
     private String agentMobile;
+    
+    @NotNull
+    private PropertyOption option;
 
-    // Getters and Setters (same as Property class)
+    
 
-    public String getPropertyName() { return propertyName; }
+    public PropertyOption getOption() {
+		return option;
+	}
+	public void setOption(PropertyOption option) {
+		this.option = option;
+	}
+	public String getPropertyName() { return propertyName; }
     public void setPropertyName(String propertyName) { this.propertyName = propertyName; }
 
     public String[] getMediaUrls() { return mediaUrls; }

@@ -8,6 +8,9 @@ import java.util.List;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
+
+import com.propertyapp.property.ennum.PropertyOption;
+
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
 import javax.validation.constraints.NotNull;
@@ -58,7 +61,19 @@ public class Property {
     private boolean isSold;
 
 
-    public boolean isSold() {
+    private PropertyOption option;
+    
+    
+    
+    public PropertyOption getOption() {
+		return option;
+	}
+
+	public void setOption(PropertyOption option) {
+		this.option = option;
+	}
+
+	public boolean isSold() {
         return isSold;
     }
 

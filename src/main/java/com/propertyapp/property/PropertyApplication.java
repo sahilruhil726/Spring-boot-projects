@@ -22,18 +22,19 @@ public class PropertyApplication {
 	@Bean
 	public CommandLineRunner initAdmin(AppUserRepository repo, PasswordEncoder encoder) {
 	    return args -> {
-	        Optional<AppUser> existingAdmin = repo.findByUsername("vijay.chavan@clavrit.com");
+	        Optional<AppUser> existingAdmin = repo.findByUsername("snsrohtak@gmail.com");
 	        
 	        if (!existingAdmin.isPresent()) {
 	            AppUser admin = new AppUser();
-	            admin.setUsername("vijay.chavan@clavrit.com");
+	            admin.setUsername("snsrohtak@gmail.com");
 	            admin.setPassword(encoder.encode("admin123"));
 	            admin.setRole("ADMIN");
 	            admin.setApproved(true);
+	            admin.setMobilenumber("8379804159");
 	            repo.save(admin);
-	            LOG.info("Admin user created with username: vijay.chavan@clavrit.com");
+	            LOG.info("Admin user created with username: snsrohtak@gmail.com");
 	        } else {
-	        	 LOG.info("Admin user already exists with username: vijay.chavan@clavrit.com");
+	        	 LOG.info("Admin user already exists with username: snsrohtak@gmail.com");
 	        }
 	    };
 	}

@@ -11,7 +11,7 @@ public class ApiResponse<T> {
     private String error;
     private T data;
 
-    // Constructor
+
     public ApiResponse(int code, String message, LocalDateTime timestamp, String error, T data) {
         this.code = code;
         this.message = message;
@@ -20,7 +20,9 @@ public class ApiResponse<T> {
         this.data = data;
     }
 
-    // Getters and setters
+    public ApiResponse(String string, boolean b) {
+	}
+
     public int getCode() {
         return code;
     }

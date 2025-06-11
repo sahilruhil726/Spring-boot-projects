@@ -9,6 +9,7 @@ import com.propertyapp.property.rep.PropertySaleDetailRepository;
 import com.propertyapp.property.serviceinterfc.PropertySaleDetailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -27,14 +28,25 @@ public class PropertySaleDetailServiceImpl implements PropertySaleDetailService 
     @Autowired
     private PropertySaleDetailMapper mapper;
 
+
+
     @Override
+    @Transactional
     public PropertySaleDetailDTO createSaleDetail(PropertySaleDetailDTO dto) {
-        PropertySaleDetail entity = mapper.toEntity(dto);
-
         Property property = propertyRepository.findById(dto.getPropertyId())
-        	    .orElseThrow(() -> new NoSuchElementException("Property not found with ID: " + dto.getPropertyId()));
-        	entity.setProperty(property);
+            .orElseThrow(() -> new NoSuchElementException("Property not found with ID: " + dto.getPropertyId()));
 
+        Optional<PropertySaleDetail> existingSale = saleDetailRepository.findByPropertyId(dto.getPropertyId());
+        if (existingSale.isPresent()) {
+            throw new IllegalStateException("Property with ID " + dto.getPropertyId() + " is already sold.");
+        }
+
+        PropertySaleDetail entity = mapper.toEntity(dto);
+        entity.setProperty(property);
+        entity.setSold(true);
+
+        property.setSold(true);
+        propertyRepository.save(property);
 
         PropertySaleDetail saved = saleDetailRepository.save(entity);
         return mapper.toDTO(saved);
