@@ -24,11 +24,72 @@ public class PropertySaleDetail {
 	private LocalDate saleDate; // Date of sale
 	@Field("userId")
 	private String userId; // Agents Id who sale the property.
+    private String propertyId;
+	public String getPropertyId() {
+		return propertyId;
+	}
+
+	public void setPropertyId(String propertyId) {
+		this.propertyId = propertyId;
+	}
 
 	@DBRef
 	private Property property;
 
 	private boolean sold;
+	
+	 // Referral System Fields
+    private boolean referralApplied = false;
+
+    @Field("buyerId") // New field: who is buying the property
+    private String buyerId;
+
+	@DBRef
+    private AppUser referredBy; // Who referred the buyer
+    
+    
+    
+    private BigDecimal finalPriceAfterDiscount;  // Price after applying all discounts
+    private BigDecimal referralDiscountAmount = BigDecimal.ZERO; // Changed from double to BigDecimal
+   
+    public String getBuyerId() {
+		return buyerId;
+	}
+
+	public void setBuyerId(String buyerId) {
+		this.buyerId = buyerId;
+	}
+	public boolean isReferralApplied() {
+		return referralApplied;
+	}
+
+	public void setReferralApplied(boolean referralApplied) {
+		this.referralApplied = referralApplied;
+	}
+
+	public BigDecimal getFinalPriceAfterDiscount() {
+		return finalPriceAfterDiscount;
+	}
+
+	public void setFinalPriceAfterDiscount(BigDecimal finalPriceAfterDiscount) {
+		this.finalPriceAfterDiscount = finalPriceAfterDiscount;
+	}
+
+	public BigDecimal getReferralDiscountAmount() {
+		return referralDiscountAmount;
+	}
+
+	public void setReferralDiscountAmount(BigDecimal referralDiscountAmount) {
+		this.referralDiscountAmount = referralDiscountAmount;
+	}
+
+	public AppUser getReferredBy() {
+		return referredBy;
+	}
+
+	public void setReferredBy(AppUser referredBy) {
+		this.referredBy = referredBy;
+	}
 
 	public PropertySaleDetail() {
 	}
@@ -114,4 +175,45 @@ public class PropertySaleDetail {
 		this.sold = sold;
 	}
 
-}
+	    
+//	    // Helper method to get buyer's identifier
+//	    public String getBuyerIdentifier() {
+//	        return this.username; // Using username as buyer ID
+//	    }
+//
+//	    // Calculate final price after discounts
+//	    public BigDecimal getFinalPrice() {
+//	        if (finalPriceAfterDiscount != null) {
+//	            return finalPriceAfterDiscount;
+//	        }
+//	        return salePrice != null ? salePrice : BigDecimal.ZERO;
+//	    }
+//
+//	    // Apply referral discount (20%)
+//	    public void applyReferralDiscount() {
+//	        if (salePrice == null || referredBy == null) return;
+//	        
+//	        this.referralDiscountAmount = salePrice.multiply(new BigDecimal("0.20"));
+//	        this.finalPriceAfterDiscount = salePrice.subtract(referralDiscountAmount);
+//	        this.referralApplied = true;
+//	    }
+//
+//	    // Apply available credit to this purchase
+//	    public BigDecimal applyCredit(BigDecimal availableCredit) {
+//	        BigDecimal maxApplicableCredit = getFinalPrice().multiply(new BigDecimal("0.20"));
+//	        BigDecimal creditToApply = availableCredit.min(maxApplicableCredit);
+//	        
+//	        this.appliedCredit = creditToApply;
+//	        this.finalPriceAfterDiscount = getFinalPrice().subtract(creditToApply);
+//	        this.availableCreditBeforePurchase = availableCredit;
+//	        
+//	        return creditToApply;
+//	    }
+//
+//	    // Get the referral commission amount (20% of sale)
+//	    public BigDecimal calculateReferralCommission() {
+//	        return salePrice.multiply(new BigDecimal("0.20"));
+//	    }
+	}
+
+

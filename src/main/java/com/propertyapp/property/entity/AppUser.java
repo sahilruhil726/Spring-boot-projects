@@ -1,9 +1,12 @@
 package com.propertyapp.property.entity;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.ReadOnlyProperty;
 import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 @Document(collection = "appusers")
@@ -27,28 +30,18 @@ public class AppUser {
 	private String referredBy;
 	private double totalEarnings;
 	private String email;
-
+	private byte[] ProfileImage;
 	private String mobilenumber;
+	private String referralCode;
 
 	private String serviceType;
-	private byte[] profileImage;
-
-	private String profileImageContentType;
-
-	public byte[] getProfileImage() {
-		return profileImage;
-	}
-
-	public void setProfileImage(byte[] profileImage) {
-		this.profileImage = profileImage;
-	}
-
+	private String ProfileImageContentType;
 	public String getProfileImageContentType() {
-		return profileImageContentType;
+		return ProfileImageContentType;
 	}
 
 	public void setProfileImageContentType(String profileImageContentType) {
-		this.profileImageContentType = profileImageContentType;
+		ProfileImageContentType = profileImageContentType;
 	}
 
 	// Getters and Setters
@@ -72,8 +65,8 @@ public class AppUser {
 		return referredBy;
 	}
 
-	public void setReferredBy(String referredBy) {
-		this.referredBy = referredBy;
+	public void setReferredBy(String referrer) {
+		this.referredBy = referrer;
 	}
 
 	public double getTotalEarnings() {
@@ -162,6 +155,22 @@ public class AppUser {
 
 	public void setCreatedByAdminId(String createdByAdminId) {
 		this.createdByAdminId = createdByAdminId;
+	}
+
+	public byte[] getProfileImage() {
+		return ProfileImage;
+	}
+
+	public void setProfileImage(byte[] bs) {
+		ProfileImage = bs;
+	}
+
+	public String getReferralCode() {
+		return referralCode;
+	}
+
+	public void setReferralCode(String referralCode) {
+		this.referralCode = referralCode;
 	}
 
 }

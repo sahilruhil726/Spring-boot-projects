@@ -3,6 +3,8 @@ package com.propertyapp.property.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.propertyapp.property.dto.AgentPropertyStatsDTO;
+import com.propertyapp.property.dto.PropertyViewInfoDTO;
 import com.propertyapp.property.dto.PropertyWithStatusDTO;
 import com.propertyapp.property.entity.AppUser;
 import com.propertyapp.property.entity.Property;
@@ -157,6 +159,36 @@ public class PropertyService {
 
 		return property;
 	}
+	public UserPropertyStatsResponse getUserPropertyStats(String userId) {
+        Optional<AppUser> userOpt = appUserRepository.findById(userId);
+        if (userOpt.empty() != null) {
+            throw new RuntimeException("User not found");
+        }
+
+        AppUser user = userOpt.get();
+
+        // Count how many properties the user uploaded
+        long propertyUploadCount = propertyRepository.countByUserId(userId);
+
+        // Fetch all properties uploaded by user
+        List<Property> properties = propertyRepository.findByUserId(userId);
+
+        // Count unique views (add all userIds from each property's viewedByUsers set)
+        Set<String> totalViewers = new HashSet<>();
+        for (Property property : properties) {
+            if (property.getViewedByUsers() != null) {
+                totalViewers.addAll(property.getViewedByUsers());
+            }
+        }
+
+        long totalViewsCount = totalViewers.size();
+        long finalizedSalesCount = saleRepository.countByUserId(userId);
+
+
+        return new UserPropertyStatsResponse(user.getUsername(), propertyUploadCount, totalViewsCount,finalizedSalesCount);
+    }
+	
+
 
 	public List<UserPropertyStatsResponse> getAllAgentPropertyStats() {
 		List<AppUser> agents = appUserRepository.findByRoleIgnoreCase("AGENT");
@@ -221,4 +253,30 @@ public class PropertyService {
 	private boolean isAdmin(String userId) {
 		return appUserRepository.findById(userId).map(user -> user.getRole().contains("ADMIN")).orElse(false);
 	}
+	 public AgentPropertyStatsDTO getAgentPropertyStats(String agentId) {
+	        AppUser agent = appUserRepository.findById(agentId)
+	        		.orElseThrow(() -> new RuntimeException("User not found"));
+
+	        List<Property> properties = propertyRepository.findByUserId(agentId);
+
+	        List<PropertyViewInfoDTO> propertyDTOs = properties.stream().map(property -> {
+	            PropertyViewInfoDTO dto = new PropertyViewInfoDTO();
+	            dto.setPropertyId(property.getId());
+	            dto.setPropertyName(property.getPropertyName());
+	            dto.setDescription(property.getDescription());
+	            dto.setAmount(property.getAmount());
+	            dto.setViewCount(
+	                property.getViewedByUsers() != null ? property.getViewedByUsers().size() : 0
+	            );
+	            return dto;
+	        }).collect(Collectors.toList());
+
+	        AgentPropertyStatsDTO response = new AgentPropertyStatsDTO();
+	        response.setUsername(agent.getUsername());
+	        response.setProperties(propertyDTOs);
+
+	        return response;
+	    }
+
+
 }
