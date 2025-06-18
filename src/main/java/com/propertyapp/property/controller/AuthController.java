@@ -1,13 +1,30 @@
 package com.propertyapp.property.controller;
 
+import java.io.IOException;
+import java.net.MalformedURLException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -16,6 +33,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.propertyapp.property.dto.RegisterRequestDTO;
 import com.propertyapp.property.entity.AppUser;
@@ -191,36 +210,36 @@ public class AuthController {
 
 	@PostMapping("/login")
 	public ResponseEntity<?> login(@RequestBody Map<String, String> request) {
-	    try {
-	        String username = request.get("username");
-	        String password = request.get("password");
+		try {
+			String username = request.get("username");
+			String password = request.get("password");
 
-	        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
+			authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
 
-	        AppUser user = appUserRepository.findByUsername(username)
-	                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+			AppUser user = appUserRepository.findByUsername(username)
+					.orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-	        if ("AGENT".equalsIgnoreCase(user.getRole()) && !user.isApproved()) {
-	            Map<String, String> errorResponse = new HashMap<>();
-	            errorResponse.put("error", "Your account is awaiting admin approval.");
-	            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorResponse);
-	        }
+			if ("AGENT".equalsIgnoreCase(user.getRole()) && !user.isApproved()) {
+				Map<String, String> errorResponse = new HashMap<>();
+				errorResponse.put("error", "Your account is awaiting admin approval.");
+				return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorResponse);
+			}
 
-	        String token = jwtUtil.generateToken(username);
+			String token = jwtUtil.generateToken(username);
 
-	        Map<String, Object> response = new HashMap<>();
-	        response.put("userId", user.getId());
-	        response.put("username", user.getUsername());
-	        response.put("role", user.getRole());
-	        response.put("token", token);
+			Map<String, Object> response = new HashMap<>();
+			response.put("userId", user.getId());
+			response.put("username", user.getUsername());
+			response.put("role", user.getRole());
+			response.put("token", token);
 
-	        return ResponseEntity.ok(response);
+			return ResponseEntity.ok(response);
 
-	    } catch (Exception ex) {
-	        Map<String, String> errorResponse = new HashMap<>();
-	        errorResponse.put("error", "Invalid username or password");
-	        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
-	    }
+		} catch (Exception ex) {
+			Map<String, String> errorResponse = new HashMap<>();
+			errorResponse.put("error", "Invalid username or password");
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
+		}
 	}
 
 	@PutMapping("/admin/approve/{userId}")
@@ -321,6 +340,72 @@ public class AuthController {
 		emailService.sendEmail(dto.getUsername(), subject, body);
 
 		return ResponseEntity.ok("New admin created and notified via email.");
+	}
+
+	@PostMapping(value = "/upload-profile-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<ApiResponse<Object>> uploadProfileImage(
+	        @RequestPart("userId") String userId,
+	        @RequestPart("file") MultipartFile file) {
+
+	    Optional<AppUser> optionalUser = appUserRepository.findById(userId);
+
+	    if (!optionalUser.isPresent()) {
+	        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+	                new ApiResponse<>(HttpStatus.NOT_FOUND.value(), "User not found",
+	                        LocalDateTime.now(), "Not Found", null));
+	    }
+
+	    AppUser user = optionalUser.get();
+
+	    try {
+	        // Check if profile image exists and delete it
+	        if (user.getProfileImage() != null) {
+	            user.setProfileImage(null);
+	            user.setProfileImageContentType(null);
+	        }
+
+	        // Set new profile image
+	        user.setProfileImage(file.getBytes());
+	        user.setProfileImageContentType(file.getContentType());
+	        appUserRepository.save(user);
+
+	        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Profile image uploaded successfully",
+	                LocalDateTime.now(), null, null));
+
+	    } catch (IOException e) {
+	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+	                new ApiResponse<>(HttpStatus.INTERNAL_SERVER_ERROR.value(), "Image upload failed",
+	                        LocalDateTime.now(), e.getMessage(), null));
+	    }
+	}
+
+	
+
+	@GetMapping("/image/{userId}")
+	public ResponseEntity<?> getImageByUserId(@PathVariable String userId) {
+	    try {
+	        AppUser user = appUserRepository.findById(userId)
+	                .orElseThrow(() -> new RuntimeException("User not found"));
+
+	        byte[] imageBytes = user.getProfileImage();
+
+	        if (imageBytes == null || imageBytes.length == 0) {
+	            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Image not found");
+	        }
+
+	        String base64Image = Base64.getEncoder().encodeToString(imageBytes);
+
+	        Map<String, Object> response = new HashMap<>();
+	        response.put("userId", userId);
+	        response.put("contentType", user.getProfileImageContentType());
+	        response.put("imageBase64", base64Image);
+
+	        return ResponseEntity.ok(response);
+
+	    } catch (Exception e) {
+	        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+	                .body("Error fetching image: " + e.getMessage());
+	    }
 	}
 
 }

@@ -5,7 +5,8 @@ import java.time.LocalDate;
 
 public class PropertySaleDetailDTO {
 
-    private String id;
+   
+	private String id;
     private String username;
     private String contactNumber;
     private String email;
@@ -24,61 +25,64 @@ public class PropertySaleDetailDTO {
     private String referredById; // The referrer's ID (AppUser)
 
     // Getters and setters for the fields
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public String getContactNumber() {
-        return contactNumber;
-    }
-
-    public void setContactNumber(String contactNumber) {
-        this.contactNumber = contactNumber;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public BigDecimal getSalePrice() {
-        return salePrice;
-    }
-
-    public void setSalePrice(BigDecimal salePrice) {
-        this.salePrice = salePrice;
-    }
-
-    public LocalDate getSaleDate() {
-        return saleDate;
-    }
-
-    public void setSaleDate(LocalDate saleDate) {
-        this.saleDate = saleDate;
-    }
-
-    public String getPropertyId() {
-        return propertyId;
-    }
-
+  
+   
     public void setPropertyId(String propertyId) {
-        this.propertyId = propertyId;
-    }
+		this.propertyId = propertyId;
+	}
+
+	public String getPropertyName() {
+		return propertyName;
+	}
+	public void setPropertyName(String propertyName) {
+		this.propertyName = propertyName;
+	}
+	public String getUserId() {
+		return userId;
+	}
+	public void setUserId(String userId) {
+		this.userId = userId;
+	}
+	public String getId() {
+		return id;
+	}
+	public void setId(String id) {
+		this.id = id;
+	}
+	public String getUsername() {
+		return username;
+	}
+	public void setUsername(String username) {
+		this.username = username;
+	}
+	public String getContactNumber() {
+		return contactNumber;
+	}
+	public void setContactNumber(String contactNumber) {
+		this.contactNumber = contactNumber;
+	}
+	public String getEmail() {
+		return email;
+	}
+	public void setEmail(String email) {
+		this.email = email;
+	}
+	public BigDecimal getSalePrice() {
+		return salePrice;
+	}
+	public void setSalePrice(BigDecimal salePrice) {
+		this.salePrice = salePrice;
+	}
+	public LocalDate getSaleDate() {
+		return saleDate;
+	}
+	public void setSaleDate(LocalDate saleDate) {
+		this.saleDate = saleDate;
+	}
+	public String getPropertyId() {
+		return propertyId;
+	}
+	
 
     public String getBuyerId() {
         return buyerId;
@@ -112,21 +116,7 @@ public class PropertySaleDetailDTO {
         this.finalPriceAfterDiscount = finalPriceAfterDiscount;
     }
 
-    public String getUserId() {
-        return userId;
-    }
 
-    public void setUserId(String userId) {
-        this.userId = userId;
-    }
-
-    public String getPropertyName() {
-        return propertyName;
-    }
-
-    public void setPropertyName(String propertyName) {
-        this.propertyName = propertyName;
-    }
 
     public String getReferredById() {
         return referredById;

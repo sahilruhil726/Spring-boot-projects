@@ -26,23 +26,15 @@ public class AppUser {
 
 	private String approvedByAdminId;
 	private String createdByAdminId;
-	
-	@Indexed(unique = true)
-    private String referralCode; // Format: Raj100XXXXX
-    
-    @DBRef
-    private AppUser referredBy; // Who referred this user
-    
-    @ReadOnlyProperty
-    @DBRef(lazy = true)
-    private List<AppUser> referrals; // Users referred by this user
 
+	private String referralLink;
+	private String referredBy;
 	private double totalEarnings;
-	
-    private String email;
-	    
+	private String email;
+	private byte[] ProfileImage;
 	private String mobilenumber;
-	    
+	private String referralCode;
+
 	private String serviceType;
 	
 	private boolean isSubscribed = false;
@@ -73,57 +65,64 @@ public class AppUser {
 	public String getReferralCode() {
 		return referralCode;
 	}
-	public void setReferralCode(String referralCode) {
-		this.referralCode = referralCode;
+	private String ProfileImageContentType;
+	public String getProfileImageContentType() {
+		return ProfileImageContentType;
+
 	}
-	
-	
-	public AppUser getReferredBy() {
+
+	public void setProfileImageContentType(String profileImageContentType) {
+		ProfileImageContentType = profileImageContentType;
+	}
+
+	// Getters and Setters
+	public String getServiceType() {
+		return serviceType;
+	}
+
+	public void setServiceType(String serviceType) {
+		this.serviceType = serviceType;
+	}
+
+	public String getReferralLink() {
+		return referralLink;
+	}
+
+	public void setReferralLink(String referralLink) {
+		this.referralLink = referralLink;
+	}
+
+	public String getReferredBy() {
 		return referredBy;
 	}
-	public void setReferredBy(AppUser referredBy) {
-		this.referredBy = referredBy;
-	}
-	public List<AppUser> getReferrals() {
-		return referrals;
-	}
-	public void setReferrals(List<AppUser> referrals) {
-		this.referrals = referrals;
-	}
-	    
-	// Changed the type of discountCredit to BigDecimal
-		private BigDecimal discountCredit = BigDecimal.ZERO;
 
-		public BigDecimal getDiscountCredit() {
-			return discountCredit;
-		}
-		public void setDiscountCredit(BigDecimal discountCredit) {
-			this.discountCredit = discountCredit;
-		}
-		public String getServiceType() {
-			return serviceType;
-		}
-		public void setServiceType(String serviceType) {
-			this.serviceType = serviceType;
-		}
-		public double getTotalEarnings() {
-			return totalEarnings;
-		}
-		public void setTotalEarnings(double totalEarnings) {
-			this.totalEarnings = totalEarnings;
-		}
-		public String getEmail() {
-			return email;
-		}
-		public void setEmail(String email) {
-			this.email = email;
-		}
-		public String getMobilenumber() {
-			return mobilenumber;
-		}
-		public void setMobilenumber(String mobilenumber) {
-			this.mobilenumber = mobilenumber;
-		}
+	public void setReferredBy(String referrer) {
+		this.referredBy = referrer;
+	}
+
+	public double getTotalEarnings() {
+		return totalEarnings;
+	}
+
+	public void setTotalEarnings(double totalEarnings) {
+		this.totalEarnings = totalEarnings;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+
+	public String getMobilenumber() {
+		return mobilenumber;
+	}
+
+	public void setMobilenumber(String mobilenumber) {
+		this.mobilenumber = mobilenumber;
+	}
 
 	public List<String> getPropertySaleDetails() {
 		return propertySaleDetails;
@@ -188,6 +187,18 @@ public class AppUser {
 	public void setCreatedByAdminId(String createdByAdminId) {
 		this.createdByAdminId = createdByAdminId;
 	}
-	
+
+	public byte[] getProfileImage() {
+		return ProfileImage;
+	}
+
+	public void setProfileImage(byte[] bs) {
+		ProfileImage = bs;
+	}
+
+
+	public void setReferralCode(String referralCode) {
+		this.referralCode = referralCode;
+	}
 
 }

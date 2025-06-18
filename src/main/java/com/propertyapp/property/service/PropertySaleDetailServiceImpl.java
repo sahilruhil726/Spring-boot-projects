@@ -11,6 +11,7 @@ import com.propertyapp.property.rep.PropertySaleDetailRepository;
 import com.propertyapp.property.serviceinterfc.PropertySaleDetailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -38,12 +39,14 @@ public class PropertySaleDetailServiceImpl implements PropertySaleDetailService 
     private AppUserRepository userRepository;
     
 
-    @Override
-    public PropertySaleDetailDTO createSaleDetail(PropertySaleDetailDTO dto) {
-        PropertySaleDetail entity = mapper.toEntity(dto);
 
+
+    @Override
+    @Transactional
+    public PropertySaleDetailDTO createSaleDetail(PropertySaleDetailDTO dto) {
         Property property = propertyRepository.findById(dto.getPropertyId())
                 .orElseThrow(() -> new NoSuchElementException("Property not found with ID: " + dto.getPropertyId()));
+        PropertySaleDetail entity = mapper.toEntity(dto);
         entity.setProperty(property);
         entity.setPropertyId(dto.getPropertyId());
         entity.setBuyerId(dto.getBuyerId()); // 👈 Buyer
@@ -62,6 +65,21 @@ public class PropertySaleDetailServiceImpl implements PropertySaleDetailService 
         entity.setFinalPriceAfterDiscount(dto.getSalePrice());
 
         // Save the initial sale record
+        property = propertyRepository.findById(dto.getPropertyId()) 
+            .orElseThrow(() -> new NoSuchElementException("Property not found with ID: " + dto.getPropertyId()));
+
+        Optional<PropertySaleDetail> existingSale = saleDetailRepository.findByPropertyId(dto.getPropertyId());
+        if (existingSale.isPresent()) {
+            throw new IllegalStateException("Property with ID " + dto.getPropertyId() + " is already sold.");
+        }
+
+     //   PropertySaleDetail entity = mapper.toEntity(dto);
+        entity.setProperty(property);
+        entity.setSold(true);
+
+        property.setSold(true);
+        propertyRepository.save(property);
+
         PropertySaleDetail saved = saleDetailRepository.save(entity);
 
         // Step 1: Mark referral as used if the buyer was referred

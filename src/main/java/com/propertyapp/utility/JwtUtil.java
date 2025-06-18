@@ -9,10 +9,12 @@ import org.springframework.stereotype.Component;
 import java.security.Key;
 import java.util.Date;
 
+
 @Component
 public class JwtUtil {
 
-    private final Key key = Keys.secretKeyFor(SignatureAlgorithm.HS256); // Secret key for signing
+    private final String SECRET_KEY = "y7t1eJv8q8h2X0mN+5FGz0hVYsZq+duW5GxR+2LRe7s=";
+    private final Key key = Keys.hmacShaKeyFor(java.util.Base64.getDecoder().decode(SECRET_KEY));
 
     // Generate a token
     public String generateToken(String username) {

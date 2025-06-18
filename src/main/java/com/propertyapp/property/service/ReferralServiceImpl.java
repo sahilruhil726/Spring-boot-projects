@@ -34,7 +34,7 @@ public class ReferralServiceImpl {
             AppUser referrer = userRepository.findByReferralCode(referralCode)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid referral code"));
             
-            newUser.setReferredBy(referrer);
+            newUser.setReferredBy(referrer.getUsername());
             userRepository.save(newUser);
         }
     }

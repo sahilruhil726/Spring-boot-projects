@@ -24,4 +24,7 @@ public interface AppUserRepository extends MongoRepository<AppUser, String> {
 	    List<AppUser> findReferralsByUserId(String userId);
 
 
+	
+	List<AppUser> findByRole(String role);
+
 }

@@ -62,7 +62,7 @@ public class ReferralService {
         referralRepository.save(referral);
         
         // Update user references
-        newUser.setReferredBy(referrer);
+        newUser.setReferredBy(referrer.getUsername());
         userRepository.save(newUser);
     }
 }

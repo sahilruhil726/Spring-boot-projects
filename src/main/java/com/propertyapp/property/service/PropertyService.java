@@ -59,6 +59,7 @@ public class PropertyService {
 			}else {
 		Property property = new Property();
 		property.setPropertyName(request.getPropertyName());
+		property.setOption(request.getOption());
 		property.setMediaUrls(request.getMediaUrls());
 		property.setPropertyType(request.getPropertyType());
 		property.setAmount(request.getAmount());
@@ -81,19 +82,40 @@ public class PropertyService {
 				.orElseThrow(() -> new RuntimeException("Property not found with ID: " + propertyId));
 	}
 
+
+	
 	public List<PropertyWithStatusDTO> getPropertiesByUserId(String userId) {
-		List<Property> properties = propertyRepository.findByUserId(userId);
+	    List<Property> properties = propertyRepository.findByUserId(userId);
 
-		return properties.stream().map(property -> {
-			String soldStatusMessage = property.getPropertySaleDetails().stream().anyMatch(
-					saleDetail -> saleDetail.isSold()) ? "This property is sold" : "This property is not sold yet";
+	    return properties.stream().map(property -> {
+//	        boolean isSold = property.getPropertySaleDetails() != null &&
+//	                         property.getPropertySaleDetails().stream().anyMatch(PropertySaleDetail::isSold);
+	    	 boolean isSold = property.isSold() && property.getPropertySaleDetails().stream().anyMatch(PropertySaleDetail::isSold);;
+	        String soldStatusMessage = isSold ? "This property is sold" : "This property is not sold yet";
 
-			return new PropertyWithStatusDTO(property.getId(), property.getPropertyName(), property.getPropertyType(),
-					property.getAmount(), property.getDescription(), property.getCity(), property.getArea(),
-					property.getSector(), property.getAddress(), property.getAgentName(), property.getAgentMobile(),
-					soldStatusMessage);
-		}).collect(Collectors.toList());
+	        return new PropertyWithStatusDTO(
+	                property.getId(),
+	                property.getPropertyName(),
+	                property.getMediaUrls(), 
+	                property.getPropertyType(),
+	                property.getAmount(),
+	                property.getDescription(),
+	                property.getCity(),
+	                property.getArea(),
+	                property.getSector(),
+	                property.getAddress(),
+	                property.getAgentName(),
+	                property.getAgentMobile(),
+	                property.getUserId(), 
+	                isSold,                
+	                property.getViewedByUsers(), 
+	                property.getPropertySaleDetails(), 
+	                soldStatusMessage     
+	        );
+	    }).collect(Collectors.toList());
 	}
+
+
 
 	public boolean deletePropertyById(String propertyId) {
 		Optional<Property> propertyOpt = propertyRepository.findById(propertyId);
