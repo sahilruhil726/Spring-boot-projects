@@ -14,16 +14,19 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.propertyapp.property.dto.AdminUploadPropertiesDto;
 import com.propertyapp.property.dto.AgentPropertyStatsDTO;
 import com.propertyapp.property.dto.AppUserResponseDTO;
 import com.propertyapp.property.dto.AppUserUpdateDTO;
 import com.propertyapp.property.dto.ReferralStatsResponse;
+import com.propertyapp.property.entity.AdminUploadProperties;
 import com.propertyapp.property.entity.AppUser;
 import com.propertyapp.property.entity.Property;
 import com.propertyapp.property.entity.PropertyUploadRequest;
@@ -32,6 +35,7 @@ import com.propertyapp.property.exception.CustomAppException;
 import com.propertyapp.property.rep.AppUserRepository;
 import com.propertyapp.property.rep.PropertyRepository;
 import com.propertyapp.property.response.ApiResponse;
+import com.propertyapp.property.service.AdminUploadPropertiesService;
 import com.propertyapp.property.service.AppUserService;
 import com.propertyapp.property.service.PropertyService;
 
@@ -54,6 +58,23 @@ public class AdminController {
     
     @Autowired
     private AppUserService appUserService;
+    
+    @Autowired
+    private AdminUploadPropertiesService service;
+    
+    
+    @PostMapping("/uploadProperties")
+    public ResponseEntity<ApiResponse<Object>> addproperty(@RequestBody AdminUploadPropertiesDto upload){
+    	AdminUploadPropertiesDto save = service.addproperty(upload);
+    	return ResponseEntity.status(401).body(new ApiResponse<>(
+                200,
+                "property upload sucessfully",
+                LocalDateTime.now(),
+                "property upload sucessfully",
+                save
+        ));
+    }
+   
    
 
     

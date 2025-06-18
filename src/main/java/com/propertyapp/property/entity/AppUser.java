@@ -1,6 +1,7 @@
 package com.propertyapp.property.entity;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.annotation.Id;
@@ -44,6 +45,31 @@ public class AppUser {
 	    
 	private String serviceType;
 	
+	private boolean isSubscribed = false;
+	
+	private LocalDate SubscriptionStartDate;
+	
+	private LocalDate SubscriptionEndDate;
+	
+	
+	public LocalDate getSubscriptionStartDate() {
+		return SubscriptionStartDate;
+	}
+	public void setSubscriptionStartDate(LocalDate subscriptionStartDate) {
+		SubscriptionStartDate = subscriptionStartDate;
+	}
+	public LocalDate getSubscriptionEndDate() {
+		return SubscriptionEndDate;
+	}
+	public void setSubscriptionEndDate(LocalDate subscriptionEndDate) {
+		SubscriptionEndDate = subscriptionEndDate;
+	}
+	public boolean isSubscribed() {
+		return isSubscribed;
+	}
+	public void setSubscribed(boolean isSubscribed) {
+		this.isSubscribed = isSubscribed;
+	}
 	public String getReferralCode() {
 		return referralCode;
 	}

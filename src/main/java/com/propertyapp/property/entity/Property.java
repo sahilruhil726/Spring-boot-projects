@@ -56,9 +56,19 @@ public class Property {
     private String userId;
     
     private boolean isSold;
+    
+    private boolean isSubscribe;
 
 
-    public boolean isSold() {
+    public boolean isSubscribe() {
+		return isSubscribe;
+	}
+
+	public void setSubscribe(boolean isSubscribe) {
+		this.isSubscribe = isSubscribe;
+	}
+
+	public boolean isSold() {
         return isSold;
     }
 

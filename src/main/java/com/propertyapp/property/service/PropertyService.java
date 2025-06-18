@@ -53,7 +53,10 @@ public class PropertyService {
 		if (request.getMediaUrls().length == 0) {
 			throw new IllegalArgumentException("At least one image or video is required.");
 		}
-
+		AppUser user = appUserRepository.findById(userId).orElseThrow(()->new RuntimeException("user not found"));
+		if(user == null) {
+			throw new RuntimeException("user not found ");
+			}else {
 		Property property = new Property();
 		property.setPropertyName(request.getPropertyName());
 		property.setMediaUrls(request.getMediaUrls());
@@ -67,8 +70,10 @@ public class PropertyService {
 		property.setAgentName(request.getAgentName());
 		property.setAgentMobile(request.getAgentMobile());
 		property.setUserId(userId);
+		property.setSubscribe(user.isSubscribed());
 
 		return propertyRepository.save(property);
+	}
 	}
 
 	public Property getPropertyById(String propertyId) {
