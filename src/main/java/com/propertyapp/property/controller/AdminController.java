@@ -62,20 +62,30 @@ public class AdminController {
     @Autowired
     private AdminUploadPropertiesService service;
     
-    
     @PostMapping("/uploadProperties")
-    public ResponseEntity<ApiResponse<Object>> addproperty(@RequestBody AdminUploadPropertiesDto upload){
-    	AdminUploadPropertiesDto save = service.addproperty(upload);
-    	return ResponseEntity.status(401).body(new ApiResponse<>(
-                200,
-                "property upload sucessfully",
-                LocalDateTime.now(),
-                "property upload sucessfully",
-                save
-        ));
+    public ResponseEntity<ApiResponse<?>> addproperty(@RequestBody AdminUploadPropertiesDto upload) {
+        AdminUploadPropertiesDto save = service.addproperty(upload);
+ 
+        ApiResponse<AdminUploadPropertiesDto> response = new ApiResponse<>();
+        response.setCode(200);
+        response.setMessage("Property uploaded successfully");
+        response.setError(null);
+        response.setData(save);
+ 
+        return ResponseEntity.ok(response);
     }
    
-   
+    @GetMapping("/allProperties")
+    public ResponseEntity<ApiResponse<?>> getAdminUploadProperties() {
+        List<AdminUploadPropertiesDto> properties = service.getAllProperties();
+ 
+        ApiResponse<List<AdminUploadPropertiesDto>> response = new ApiResponse<>();
+        response.setCode(200);
+        response.setMessage("Properties fetched successfully");
+        response.setData(properties);
+ 
+        return ResponseEntity.ok(response);
+    }
 
     
     @GetMapping("/users")
